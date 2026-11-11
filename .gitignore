@@ -1,0 +1,26 @@
+# ===== 合规排除：不得公开的本地证据链 =====
+# 反编译产物（第三方程序衍生代码，禁止分发）
+artifacts/
+ghproj/
+Project1_decompiled.c
+TFORM1.dfm
+TForm1_methods.csv
+tools/ghidra_scripts/
+
+# 第三方商业插件还原源码（仅本地参考，见 reference/README.md）
+reference/
+
+# ===== 工作区/临时文件 =====
+.workbuddy/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.log
+.DS_Store
+Thumbs.db
+
+# ===== 大体积中间产物 =====
+bench/results/*.bak
+*.tmp
