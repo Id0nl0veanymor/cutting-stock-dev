@@ -41,6 +41,40 @@ def _install_signal_handlers() -> None:
             pass
 
 
+def _usage_panel() -> str:
+    """双击友好提示：无参数运行时展示用法并暂停，窗口不再一闪而过。"""
+    return "\n".join([
+        "",
+        "===============================================",
+        "  切割优化 V2010 二创 —— 求解程序(命令行工具)",
+        "===============================================",
+        "",
+        "本程序不是双击运行的图形界面,正常使用方式:",
+        "",
+        "  ① Excel 壳(推荐):在启用宏的工作簿里点「一键优化」按钮,",
+        "     由 Excel 自动调用本程序(要求本 exe 与工作簿同目录);",
+        "",
+        "  ② 命令行:直接传输入表,例如",
+        "       切割优化V2010二创.exe 输入.xlsx --mode spec --kerf 5 --out 方案.json",
+        "     模式: spec=按规格库选料  fixed=指定来料(--stock 6000 4800)",
+        "           variable=长度区间(--min 4000 --max 7000 --step 500)",
+        "",
+        "  ③ 快捷用法:把格式正确的输入表 .xlsx/.csv 直接拖到本 exe 图标上",
+        "     (按默认 spec 模式、锯缝 5 处理,报表打印在窗口内)。",
+        "",
+        "输入表列名: 型材编号 / 型材名称 / 型材规格 / 切割长度 / 型材数量 /",
+        "            切割角度 / 型材颜色 / 来料规格(可选)",
+    ])
+
+
+def _pause_if_interactive() -> None:
+    """仅双击(无参数)场景暂停窗口;stdin 不可读(如重定向)时静默跳过。"""
+    try:
+        input("\n按回车键关闭窗口...")
+    except (EOFError, OSError):
+        pass
+
+
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -48,6 +82,12 @@ def main() -> int:
         except (AttributeError, ValueError):
             pass                                    # 无 reconfigure 的流 → 跳过
     _install_signal_handlers()
+    if len(sys.argv) <= 1:
+        # 双击友好模式:只在本程序被直接启动且未带任何参数时生效。
+        # B 壳/CLI 调用总是带参数,不走这里,不会因此挂起。
+        print(_usage_panel(), flush=True)
+        _pause_if_interactive()
+        return 0
     import multi_profile
     try:
         return multi_profile.main()
