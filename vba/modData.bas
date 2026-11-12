@@ -1,77 +1,85 @@
 Attribute VB_Name = "modData"
 '*****************************************************************************
-' modData.bas  -  B é€šé“ Excel å£³ï¼šå–æ•° / ä¸´æ—¶å¥‘çº¦è¾“å…¥ xlsx / JSON å†™å›
+' modData.bas  -  B Í¨µÀ Excel ¿Ç£ºÈ¡Êı / ÁÙÊ±ÆõÔ¼ÊäÈë xlsx / JSON Ğ´»Ø
 '*****************************************************************************
-' è®¾è®¡ä¾æ®ï¼šã€Šæ¶æ„è®¾è®¡_Aå†…æ ¸æ”¶å£_BExcelå£³.mdã€‹ Â§4.3ã€Â§4.5
-' æ•°æ®æµï¼ˆå•å‘ï¼‰ï¼šExcel å–æ•° â†’ ä¸´æ—¶è¾“å…¥ xlsxï¼ˆC å¥‘çº¦åˆ—åï¼‰â†’ exe â†’ JSON â†’ å†™å›ä¸‰ sheetã€‚
-' å£å¾„ï¼ˆÂ§4.5 ææ–™å•ï¼Œè´¦å®ç›¸ç¬¦ï¼Œä¸ç§»æ¤ VBA è®°è´¦ç¼ºé™·ï¼‰ï¼š
-'   - æ€»é‡ = æ¥æ–™é•¿åº¦/1000 Ã— æ ¹æ•° Ã— ç±³é‡ï¼ˆæ•´æ”¯æ¥æ–™å®é‡ï¼Œé‡‡è´­å£å¾„ï¼‰ï¼›
-'   - ç±³é‡æŒ‰ã€å‹æè§„æ ¼ã€‘æŸ¥ã€Œç±³é‡è¡¨ã€sheetï¼›ç¼ºè¡¨/æœªç™»è®° â†’ ç±³é‡ä¸æ€»é‡ç•™ç©º + å‘Šè­¦ï¼›
-'   - åˆ©ç”¨ç‡ä¸€å¾‹ç”¨ JSON çœŸå€¼ï¼ˆä¸ç§»æ¤ +50/-0.5 è™šé«˜è®°è´¦ï¼‰ã€‚
-' ç¡¬çº¦æŸï¼šè¾“å‡ºå·¥ä½œç°¿ä»»ä½•ä½ç½®ä¸å¾—å‡ºç°ã€Œæ–°å¢ã€äºŒå­—ï¼ˆè¯¥æ ‡è®°åªå…è®¸åœ¨è¾“å…¥è§„æ ¼åº“ï¼‰ã€‚
+' Éè¼ÆÒÀ¾İ£º¡¶¼Ü¹¹Éè¼Æ_AÄÚºËÊÕ¿Ú_BExcel¿Ç.md¡· ¡ì4.3¡¢¡ì4.5
+' Êı¾İÁ÷£¨µ¥Ïò£©£ºExcel È¡Êı ¡ú ÁÙÊ±ÊäÈë xlsx£¨C ÆõÔ¼ÁĞÃû£©¡ú exe ¡ú JSON ¡ú Ğ´»ØÈı sheet¡£
+' ¿Ú¾¶£¨¡ì4.5 ÌáÁÏµ¥£¬ÕËÊµÏà·û£¬²»ÒÆÖ² VBA ¼ÇÕËÈ±Ïİ£©£º
+'   - ×ÜÖØ = À´ÁÏ³¤¶È/1000 ¡Á ¸ùÊı ¡Á Ã×ÖØ£¨ÕûÖ§À´ÁÏÊµÖØ£¬²É¹º¿Ú¾¶£©£»
+'   - Ã×ÖØ°´¡¾ĞÍ²Ä¹æ¸ñ¡¿²é¡¸Ã×ÖØ±í¡¹sheet£»È±±í/Î´µÇ¼Ç ¡ú Ã×ÖØÓë×ÜÖØÁô¿Õ + ¸æ¾¯£»
+'   - ÀûÓÃÂÊÒ»ÂÉÓÃ JSON ÕæÖµ£¨²»ÒÆÖ² +50/-0.5 Ğé¸ß¼ÇÕË£©¡£
+' Ó²Ô¼Êø£ºÊä³ö¹¤×÷²¾ÈÎºÎÎ»ÖÃ²»µÃ³öÏÖ¡¸ĞÂÔö¡¹¶ş×Ö£¨¸Ã±ê¼ÇÖ»ÔÊĞíÔÚÊäÈë¹æ¸ñ¿â£©¡£
 '*****************************************************************************
 
 Option Explicit
 
-' é¡¹ç›®ä¿¡æ¯ï¼ˆä»ã€Œå‚æ•°ã€sheet è¯»ï¼Œä¾›ä¼˜åŒ–æ–¹æ¡ˆ/ææ–™å•æŠ¬å¤´ï¼‰
+' ÏîÄ¿ĞÅÏ¢£¨´Ó¡¸²ÎÊı¡¹sheet ¶Á£¬¹©ÓÅ»¯·½°¸/ÌáÁÏµ¥Ì§Í·£©
 Public gProjectName As String
 Public gProjectNo As String
 
-' ç±³é‡è¡¨å†…å­˜å­—å…¸ï¼ˆspec â†’ ç±³é‡ kg/mï¼‰
+' Ã×ÖØ±íÄÚ´æ×Öµä£¨spec ¡ú Ã×ÖØ kg/m£©
 Private mWeightDict As Object
 
 ' ---------------------------------------------------------------------------
-' ä¸€é”®ä¼˜åŒ–ï¼šå–æ•° â†’ å¯åŠ¨ exe â†’ è½®è¯¢ç­‰å¾… â†’ å†™å›ï¼ˆä¸»å…¥å£ï¼Œç»‘æŒ‰é’®ï¼‰
+' Ò»¼üÓÅ»¯£ºÈ¡Êı ¡ú Æô¶¯ exe ¡ú ÂÖÑ¯µÈ´ı ¡ú Ğ´»Ø£¨Ö÷Èë¿Ú£¬°ó°´Å¥£©
 ' ---------------------------------------------------------------------------
-Public Sub ä¸€é”®ä¼˜åŒ–()
+Public Sub Ò»¼üÓÅ»¯()
     Dim inputPath As String
     Dim ok As Boolean
     Dim rc As Long
     Dim cancelMsg As String
 
     On Error GoTo fail
+
+    ' ²¢·¢±£»¤£ºÃæ°å»ò¹¤¾ßÀ¸ÒÑÓĞ¼ÆËãÔÚÅÜÊ±¾Ü¾øÖØ¸´Æô¶¯
+    If modRunner.gPid > 0 Then
+        MsgBox "Çó½â½ø³ÌÉĞÔÚÔËĞĞ£¨¿É´ÓÃæ°å»ò¹¤¾ßÀ¸µã¡¸Í£Ö¹¼ÆËã¡¹ÖÕÖ¹£©£¬" & _
+               "ÇëµÈ´ıÍê³ÉºóÔÙÆô¶¯ĞÂµÄ¼ÆËã¡£", vbExclamation, modConfig.APP_TITLE
+        Exit Sub
+    End If
+
     Application.ScreenUpdating = False
 
-    ' 1) è¯»è¿è¡Œå‚æ•°ï¼ˆæ¨¡å¼/é”¯ç¼/â€¦ï¼›ä¸‰æ¨¡å¼ä¸‹æ‹‰é»˜è®¤ specï¼‰
+    ' 1) ¶ÁÔËĞĞ²ÎÊı£¨Ä£Ê½/¾â·ì/¡­£»ÈıÄ£Ê½ÏÂÀ­Ä¬ÈÏ spec£©
     LoadRunParams
 
-    ' 2) å–æ•°ç”Ÿæˆä¸´æ—¶å¥‘çº¦è¾“å…¥ xlsxï¼ˆç©ºéœ€æ±‚/éæ³•å€¼å†…éƒ¨ MsgBox æ‹’ç»ï¼‰
+    ' 2) È¡ÊıÉú³ÉÁÙÊ±ÆõÔ¼ÊäÈë xlsx£¨¿ÕĞèÇó/·Ç·¨ÖµÄÚ²¿ MsgBox ¾Ü¾ø£©
     inputPath = ExportInput(modConfig.TempDir())
     If Len(inputPath) = 0 Then GoTo done
 
-    ' 3) å¯åŠ¨æ‰“åŒ… exeï¼ˆWMIï¼Œå‘½ä»¤è¡Œ=æ–‡ä»¶è¿›/JSON å‡º + è¿›åº¦è¾¹è½¦ï¼‰
+    ' 3) Æô¶¯´ò°ü exe£¨WMI£¬ÃüÁîĞĞ=ÎÄ¼ş½ø/JSON ³ö + ½ø¶È±ß³µ£©
     ok = modRunner.RunOptimize(inputPath, modConfig.TempResultPath(), modConfig.TempProgressPath())
     If Not ok Then GoTo done
 
-    ' 4) è½®è¯¢ç­‰å¾…ï¼ˆDoEvents + 200msï¼›åœæ­¢æŒ‰é’®å¯éšæ—¶ taskkillï¼‰
+    ' 4) ÂÖÑ¯µÈ´ı£¨DoEvents + 200ms£»Í£Ö¹°´Å¥¿ÉËæÊ± taskkill£©
     rc = modRunner.WaitFinish(modConfig.RUN_TIMEOUT_SEC)
     modRunner.ClearStatusBar
 
     Select Case rc
-        Case 0   ' @DONE okï¼šè¯»å– JSON å¹¶å†™å›ä¸‰ sheet
+        Case 0   ' @DONE ok£º¶ÁÈ¡ JSON ²¢Ğ´»ØÈı sheet
             If Not modRunner.LoadResultJson() Then
-                MsgBox "æ±‚è§£æˆåŠŸä½†æœªæ‰¾åˆ°ç»“æœ JSON æ–‡ä»¶ï¼š" & vbCrLf & _
+                MsgBox "Çó½â³É¹¦µ«Î´ÕÒµ½½á¹û JSON ÎÄ¼ş£º" & vbCrLf & _
                        modConfig.TempResultPath(), vbExclamation, modConfig.APP_TITLE
                 GoTo done
             End If
             Dim errDesc As String
             errDesc = WriteBack(modRunner.gResultJson)
             If Len(errDesc) > 0 Then
-                MsgBox "ç»“æœå†™å›å¤±è´¥ï¼š" & vbCrLf & errDesc, vbExclamation, modConfig.APP_TITLE
+                MsgBox "½á¹ûĞ´»ØÊ§°Ü£º" & vbCrLf & errDesc, vbExclamation, modConfig.APP_TITLE
             Else
-                MsgBox "ä¼˜åŒ–å®Œæˆã€‚" & vbCrLf & _
-                       "ç»“æœå·²å†™å…¥ï¼šä¼˜åŒ–æ–¹æ¡ˆ / ææ–™å• / æ±‡æ€»ä¸å‘Šè­¦", _
+                MsgBox "ÓÅ»¯Íê³É¡£" & vbCrLf & _
+                       "½á¹ûÒÑĞ´Èë£ºÓÅ»¯·½°¸ / ÌáÁÏµ¥ / »ã×ÜÓë¸æ¾¯", _
                        vbInformation, modConfig.APP_TITLE
             End If
-        Case 1   ' å·²å–æ¶ˆï¼ˆtaskkill / ä¼˜é›… stopped / è¿›ç¨‹æ¶ˆå¤±æ—  @DONEï¼‰ï¼šä¸å†™å›
-            cancelMsg = "è®¡ç®—å·²å–æ¶ˆï¼Œæœ¬æ¬¡ç»“æœä¸å†™å›ï¼ˆå¯¹é½åŸç¨‹åºï¼šåœæ­¢å³å¼ƒï¼‰ã€‚"
+        Case 1   ' ÒÑÈ¡Ïû£¨taskkill / ÓÅÑÅ stopped / ½ø³ÌÏûÊ§ÎŞ @DONE£©£º²»Ğ´»Ø
+            cancelMsg = "¼ÆËãÒÑÈ¡Ïû£¬±¾´Î½á¹û²»Ğ´»Ø£¨¶ÔÆëÔ­³ÌĞò£ºÍ£Ö¹¼´Æú£©¡£"
             If Len(modRunner.gDoneMessage) > 0 Then cancelMsg = cancelMsg & vbCrLf & modRunner.gDoneMessage
             MsgBox cancelMsg, vbInformation, modConfig.APP_TITLE
-        Case 2   ' æ±‚è§£é”™è¯¯ï¼šä¸å†™å›
-            MsgBox "æ±‚è§£å¤±è´¥ï¼š" & vbCrLf & modRunner.gDoneMessage, vbExclamation, modConfig.APP_TITLE
-        Case 3   ' è¶…æ—¶ï¼šè¿›ç¨‹ä»åœ¨è·‘ï¼Œæç¤ºç”¨æˆ·æ‰‹åŠ¨åœæ­¢
-            MsgBox "è®¡ç®—è¶…æ—¶ï¼ˆè¶…è¿‡ " & CStr(modConfig.RUN_TIMEOUT_SEC) & " ç§’ï¼‰ï¼Œ" & _
-                   "æœªå†™å›ã€‚å¯åœ¨å†æ¬¡è¿è¡Œåç‚¹å‡»ã€Œåœæ­¢ã€æŒ‰é’®ç»ˆæ­¢è¿›ç¨‹ã€‚", _
+        Case 2   ' Çó½â´íÎó£º²»Ğ´»Ø
+            MsgBox "Çó½âÊ§°Ü£º" & vbCrLf & modRunner.gDoneMessage, vbExclamation, modConfig.APP_TITLE
+        Case 3   ' ³¬Ê±£º½ø³ÌÈÔÔÚÅÜ£¬ÌáÊ¾ÓÃ»§ÊÖ¶¯Í£Ö¹
+            MsgBox "¼ÆËã³¬Ê±£¨³¬¹ı " & CStr(modConfig.RUN_TIMEOUT_SEC) & " Ãë£©£¬" & _
+                   "Î´Ğ´»Ø¡£¿ÉÔÚÔÙ´ÎÔËĞĞºóµã»÷¡¸Í£Ö¹¡¹°´Å¥ÖÕÖ¹½ø³Ì¡£", _
                    vbExclamation, modConfig.APP_TITLE
     End Select
 
@@ -83,18 +91,18 @@ done:
 fail:
     Application.StatusBar = False
     Application.ScreenUpdating = True
-    MsgBox "è¿è¡Œå‡ºé”™ï¼š" & vbCrLf & Err.Description, vbExclamation, modConfig.APP_TITLE
+    MsgBox "ÔËĞĞ³ö´í£º" & vbCrLf & Err.Description, vbExclamation, modConfig.APP_TITLE
 End Sub
 
-' åœæ­¢æŒ‰é’®ï¼ˆç»‘æŒ‰é’®ï¼‰
-Public Sub åœæ­¢è®¡ç®—()
+' Í£Ö¹°´Å¥£¨°ó°´Å¥£©
+Public Sub Í£Ö¹¼ÆËã()
     modRunner.StopOptimize
-    Application.StatusBar = APP_TITLE & "ï¼šæ­£åœ¨ç»ˆæ­¢æ±‚è§£è¿›ç¨‹â€¦"
+    Application.StatusBar = APP_TITLE & "£ºÕıÔÚÖÕÖ¹Çó½â½ø³Ì¡­"
 End Sub
 
 ' ---------------------------------------------------------------------------
-' LoadRunParamsï¼šä»ã€Œå‚æ•°ã€sheet è¯»è¿è¡Œå‚æ•°ï¼ˆæ ‡ç­¾ A åˆ—ï¼Œå€¼ B åˆ—ï¼Œå‰ 30 è¡Œï¼‰ã€‚
-' ç¼º sheet / ç¼ºæ ‡ç­¾æ—¶ç”¨é»˜è®¤å€¼ï¼›æ¨¡å¼éæ³•å›é€€ spec å¹¶æç¤ºã€‚
+' LoadRunParams£º´Ó¡¸²ÎÊı¡¹sheet ¶ÁÔËĞĞ²ÎÊı£¨±êÇ© A ÁĞ£¬Öµ B ÁĞ£¬Ç° 30 ĞĞ£©¡£
+' È± sheet / È±±êÇ©Ê±ÓÃÄ¬ÈÏÖµ£»Ä£Ê½·Ç·¨»ØÍË spec ²¢ÌáÊ¾¡£
 ' ---------------------------------------------------------------------------
 Public Sub LoadRunParams()
     Dim ws As Worksheet
@@ -102,7 +110,7 @@ Public Sub LoadRunParams()
     Dim label As String
     Dim v As String
 
-    ' é»˜è®¤å€¼ï¼ˆmodConfigï¼‰
+    ' Ä¬ÈÏÖµ£¨modConfig£©
     modRunner.gMode = modConfig.MODE_DEFAULT
     modRunner.gKerf = modConfig.KERF_DEFAULT
     modRunner.gRemnant = modConfig.REMNANT_DEFAULT
@@ -131,12 +139,12 @@ Public Sub LoadRunParams()
                 If v = modConfig.MODE_FIXED Or v = modConfig.MODE_VARIABLE Or v = modConfig.MODE_SPEC Then
                     modRunner.gMode = v
                 Else
-                    MsgBox "å‚æ•°è¡¨ã€Œæ¨¡å¼ã€å€¼ """ & v & """ æ— æ•ˆï¼ˆåº”ä¸º spec/fixed/variableï¼‰ï¼Œå·²æŒ‰ spec è¿è¡Œã€‚", _
+                    MsgBox "²ÎÊı±í¡¸Ä£Ê½¡¹Öµ """ & v & """ ÎŞĞ§£¨Ó¦Îª spec/fixed/variable£©£¬ÒÑ°´ spec ÔËĞĞ¡£", _
                            vbExclamation, modConfig.APP_TITLE
                 End If
             Case modConfig.PARAM_KERF:        If IsNumeric(v) Then modRunner.gKerf = CLng(Val(v))
             Case modConfig.PARAM_REMNANT:     If IsNumeric(v) Then modRunner.gRemnant = CLng(Val(v))
-            Case modConfig.PARAM_STOCK:       modRunner.gStockList = Replace(Replace(Replace(v, ",", " "), "ï¼Œ", " "), "ã€", " ")
+            Case modConfig.PARAM_STOCK:       modRunner.gStockList = Replace(Replace(Replace(v, ",", " "), "£¬", " "), "¡¢", " ")
             Case modConfig.PARAM_MIN_LEN:     If IsNumeric(v) Then modRunner.gMinLen = CLng(Val(v))
             Case modConfig.PARAM_MAX_LEN:     If IsNumeric(v) Then modRunner.gMaxLen = CLng(Val(v))
             Case modConfig.PARAM_STEP:        If IsNumeric(v) Then modRunner.gStepLen = CLng(Val(v))
@@ -148,9 +156,9 @@ Public Sub LoadRunParams()
 End Sub
 
 ' ---------------------------------------------------------------------------
-' ExportInputï¼šä»è¾“å…¥ sheet å–æ•°ç”Ÿæˆä¸´æ—¶å¥‘çº¦è¾“å…¥ xlsxã€‚
-' ä¸´æ—¶å·¥ä½œç°¿ï¼šsheetã€Œå‹ææ±‡æ€»ã€(C å¥‘çº¦åˆ—å) + ã€Œè§„æ ¼åº“ã€å‰¯æœ¬ + ã€Œç±³é‡è¡¨ã€å‰¯æœ¬ã€‚
-' è¿”å›ä¸´æ—¶æ–‡ä»¶å®Œæ•´è·¯å¾„ï¼›å–æ•°å¤±è´¥/æ ¡éªŒæ‹’ç»æ—¶ MsgBox å¹¶è¿”å› ""ã€‚
+' ExportInput£º´ÓÊäÈë sheet È¡ÊıÉú³ÉÁÙÊ±ÆõÔ¼ÊäÈë xlsx¡£
+' ÁÙÊ±¹¤×÷²¾£ºsheet¡¸ĞÍ²Ä»ã×Ü¡¹(C ÆõÔ¼ÁĞÃû) + ¡¸¹æ¸ñ¿â¡¹¸±±¾ + ¡¸Ã×ÖØ±í¡¹¸±±¾¡£
+' ·µ»ØÁÙÊ±ÎÄ¼şÍêÕûÂ·¾¶£»È¡ÊıÊ§°Ü/Ğ£Ñé¾Ü¾øÊ± MsgBox ²¢·µ»Ø ""¡£
 ' ---------------------------------------------------------------------------
 Public Function ExportInput(ByVal tmpDir As String) As String
     Dim srcWs As Worksheet
@@ -162,33 +170,33 @@ Public Function ExportInput(ByVal tmpDir As String) As String
 
     ExportInput = ""
 
-    ' --- å®šä½è¾“å…¥ sheetï¼šä¼˜å…ˆã€Œå‹æéœ€æ±‚ã€ï¼Œå…¼å®¹æ—§ç‰ˆã€Œå‹ææ±‡æ€»ã€ ---
+    ' --- ¶¨Î»ÊäÈë sheet£ºÓÅÏÈ¡¸ĞÍ²ÄĞèÇó¡¹£¬¼æÈİ¾É°æ¡¸ĞÍ²Ä»ã×Ü¡¹ ---
     Set srcWs = GetSheetByName(modConfig.SHEET_INPUT_PRIMARY)
     If srcWs Is Nothing Then Set srcWs = GetSheetByName(modConfig.SHEET_INPUT_FALLBACK)
     If srcWs Is Nothing Then
-        MsgBox "æ‰¾ä¸åˆ°è¾“å…¥æ•°æ®è¡¨ã€Œ" & modConfig.SHEET_INPUT_PRIMARY & _
-               "ã€ï¼ˆæˆ–å…¼å®¹åã€Œ" & modConfig.SHEET_INPUT_FALLBACK & "ã€ï¼‰ã€‚", _
+        MsgBox "ÕÒ²»µ½ÊäÈëÊı¾İ±í¡¸" & modConfig.SHEET_INPUT_PRIMARY & _
+               "¡¹£¨»ò¼æÈİÃû¡¸" & modConfig.SHEET_INPUT_FALLBACK & "¡¹£©¡£", _
                vbExclamation, modConfig.APP_TITLE
         Exit Function
     End If
 
-    ' --- å®šä½è¡¨å¤´è¡Œï¼ˆå‰ 10 è¡Œå†…æŒ‰åˆ«åæ‰¾ ç¼–å·+é•¿åº¦+æ•°é‡ï¼‰---
+    ' --- ¶¨Î»±íÍ·ĞĞ£¨Ç° 10 ĞĞÄÚ°´±ğÃûÕÒ ±àºÅ+³¤¶È+ÊıÁ¿£©---
     Dim colNumber As Long, colName As Long, colSpec As Long, colLength As Long
     Dim colQty As Long, colAngle As Long, colColor As Long, colStock As Long
     If Not FindHeader(srcWs, headerRow, colNumber, colName, colSpec, colLength, _
                       colQty, colAngle, colColor, colStock) Then
-        MsgBox "åœ¨ã€Œ" & srcWs.Name & "ã€ä¸­æœªæ‰¾åˆ°è¡¨å¤´ï¼ˆéœ€è¦ ç¼–å·/é•¿åº¦/æ•°é‡ åˆ—ï¼‰ã€‚", _
+        MsgBox "ÔÚ¡¸" & srcWs.Name & "¡¹ÖĞÎ´ÕÒµ½±íÍ·£¨ĞèÒª ±àºÅ/³¤¶È/ÊıÁ¿ ÁĞ£©¡£", _
                vbExclamation, modConfig.APP_TITLE
         Exit Function
     End If
 
-    ' --- è¯»æ•°æ®è¡Œå¹¶æ ¡éªŒ ---
+    ' --- ¶ÁÊı¾İĞĞ²¢Ğ£Ñé ---
     Dim dataRows As Collection
     Set dataRows = New Collection
     Dim lastRow As Long
     lastRow = srcWs.Cells(srcWs.Rows.Count, colNumber).End(xlUp).Row
     If lastRow <= headerRow Then
-        MsgBox "ã€Œ" & srcWs.Name & "ã€ä¸­æ²¡æœ‰æ•°æ®è¡Œã€‚", vbExclamation, modConfig.APP_TITLE
+        MsgBox "¡¸" & srcWs.Name & "¡¹ÖĞÃ»ÓĞÊı¾İĞĞ¡£", vbExclamation, modConfig.APP_TITLE
         Exit Function
     End If
 
@@ -203,22 +211,22 @@ Public Function ExportInput(ByVal tmpDir As String) As String
         rec(7) = Trim$(CStr(srcWs.Cells(r, colColor).Value))
         rec(8) = Trim$(CStr(srcWs.Cells(r, colStock).Value))
 
-        ' æ•´è¡Œå…¨ç©ºè·³è¿‡
+        ' ÕûĞĞÈ«¿ÕÌø¹ı
         If Len(rec(1)) > 0 Or Len(rec(2)) > 0 Or Len(rec(3)) > 0 Or _
            Len(rec(6)) > 0 Or Len(rec(7)) > 0 Or Len(rec(8)) > 0 Or _
            IsNumeric(rec(4)) Or IsNumeric(rec(5)) Then
             If Len(rec(1)) = 0 Then
-                MsgBox "ç¬¬ " & CStr(r) & " è¡Œã€Œå‹æç¼–å·ã€ä¸ºç©ºï¼Œè¯·ä¿®æ­£åé‡è¯•ã€‚", _
+                MsgBox "µÚ " & CStr(r) & " ĞĞ¡¸ĞÍ²Ä±àºÅ¡¹Îª¿Õ£¬ÇëĞŞÕıºóÖØÊÔ¡£", _
                        vbExclamation, modConfig.APP_TITLE
                 Exit Function
             End If
             If Not IsNumeric(rec(4)) Or Val(rec(4)) <= 0 Then
-                MsgBox "ç¬¬ " & CStr(r) & " è¡Œåˆ‡å‰²é•¿åº¦ """ & CStr(rec(4)) & """ æ— æ•ˆï¼ˆé¡»ä¸ºæ­£æ•°ï¼‰ã€‚", _
+                MsgBox "µÚ " & CStr(r) & " ĞĞÇĞ¸î³¤¶È """ & CStr(rec(4)) & """ ÎŞĞ§£¨ĞëÎªÕıÊı£©¡£", _
                        vbExclamation, modConfig.APP_TITLE
                 Exit Function
             End If
             If Not IsNumeric(rec(5)) Or Val(rec(5)) <= 0 Or Val(rec(5)) <> Int(Val(rec(5))) Then
-                MsgBox "ç¬¬ " & CStr(r) & " è¡Œå‹ææ•°é‡ """ & CStr(rec(5)) & """ æ— æ•ˆï¼ˆé¡»ä¸ºæ­£æ•´æ•°ï¼‰ã€‚", _
+                MsgBox "µÚ " & CStr(r) & " ĞĞĞÍ²ÄÊıÁ¿ """ & CStr(rec(5)) & """ ÎŞĞ§£¨ĞëÎªÕıÕûÊı£©¡£", _
                        vbExclamation, modConfig.APP_TITLE
                 Exit Function
             End If
@@ -227,20 +235,20 @@ Public Function ExportInput(ByVal tmpDir As String) As String
         End If
     Next r
     If dataRows.Count = 0 Then
-        MsgBox "ã€Œ" & srcWs.Name & "ã€ä¸­æ²¡æœ‰æœ‰æ•ˆæ•°æ®è¡Œã€‚", vbExclamation, modConfig.APP_TITLE
+        MsgBox "¡¸" & srcWs.Name & "¡¹ÖĞÃ»ÓĞÓĞĞ§Êı¾İĞĞ¡£", vbExclamation, modConfig.APP_TITLE
         Exit Function
     End If
 
-    ' --- ç”Ÿæˆä¸´æ—¶å·¥ä½œç°¿ï¼ˆæ–°å»ºè€Œéæ‰“å¼€æºç°¿ï¼Œé¿å…æ±¡æŸ“ç”¨æˆ·å·¥ä½œç°¿ï¼‰---
+    ' --- Éú³ÉÁÙÊ±¹¤×÷²¾£¨ĞÂ½¨¶ø·Ç´ò¿ªÔ´²¾£¬±ÜÃâÎÛÈ¾ÓÃ»§¹¤×÷²¾£©---
     outPath = tmpDir & "contract_input.xlsx"
     modConfig.KillFileIfExists outPath
 
     On Error GoTo buildFail
-    Set wbNew = Workbooks.Add(1)          ' å• sheet æ–°ç°¿
+    Set wbNew = Workbooks.Add(1)          ' µ¥ sheet ĞÂ²¾
     Set dstWs = wbNew.Sheets(1)
-    dstWs.Name = "å‹ææ±‡æ€»"               ' ä¸ multi_profile.read_input çš„é¦–é€‰ sheet åä¸€è‡´
+    dstWs.Name = "ĞÍ²Ä»ã×Ü"               ' Óë multi_profile.read_input µÄÊ×Ñ¡ sheet ÃûÒ»ÖÂ
 
-    ' è¡¨å¤´ï¼šC å¥‘çº¦è§„èŒƒåˆ—åï¼ˆÂ§4 äº¤æ¥æ–‡æ¡£ï¼Œå…¨éƒ¨å‘½ä¸­ multi_profile åˆ«åè¡¨ï¼‰
+    ' ±íÍ·£ºC ÆõÔ¼¹æ·¶ÁĞÃû£¨¡ì4 ½»½ÓÎÄµµ£¬È«²¿ÃüÖĞ multi_profile ±ğÃû±í£©
     dstWs.Cells(1, 1).Value = modConfig.COL_NUMBER
     dstWs.Cells(1, 2).Value = modConfig.COL_NAME
     dstWs.Cells(1, 3).Value = modConfig.COL_SPEC
@@ -259,9 +267,9 @@ Public Function ExportInput(ByVal tmpDir As String) As String
         Next c
     Next r
 
-    ' ã€Œè§„æ ¼åº“ã€å‰¯æœ¬ï¼ˆæ— åˆ™ä¸å»ºï¼›spec æ¨¡å¼é€‰å‹æ•°æ®æºï¼‰
+    ' ¡¸¹æ¸ñ¿â¡¹¸±±¾£¨ÎŞÔò²»½¨£»spec Ä£Ê½Ñ¡ĞÍÊı¾İÔ´£©
     CopySheetIfExists ThisWorkbook, modConfig.SHEET_SPEC_LIB, wbNew
-    ' ã€Œç±³é‡è¡¨ã€å‰¯æœ¬ï¼ˆæ— åˆ™ä¸å»ºï¼›exe ä¸æ¶ˆè´¹ï¼ŒB ä¾§å†™å›ææ–™å•ç”¨ï¼‰
+    ' ¡¸Ã×ÖØ±í¡¹¸±±¾£¨ÎŞÔò²»½¨£»exe ²»Ïû·Ñ£¬B ²àĞ´»ØÌáÁÏµ¥ÓÃ£©
     CopySheetIfExists ThisWorkbook, modConfig.SHEET_WEIGHT, wbNew
 
     Application.DisplayAlerts = False
@@ -275,16 +283,16 @@ Public Function ExportInput(ByVal tmpDir As String) As String
 
 buildFail:
     Dim buildErr As String
-    buildErr = Err.Description          ' å…ˆå–æè¿°ï¼šOn Error è¯­å¥ä¼šé‡ç½® Err
+    buildErr = Err.Description          ' ÏÈÈ¡ÃèÊö£ºOn Error Óï¾ä»áÖØÖÃ Err
     On Error Resume Next
     Application.DisplayAlerts = True
     If Not wbNew Is Nothing Then wbNew.Close SaveChanges:=False
     On Error GoTo 0
-    MsgBox "ç”Ÿæˆä¸´æ—¶è¾“å…¥æ–‡ä»¶å¤±è´¥ï¼š" & vbCrLf & buildErr, _
+    MsgBox "Éú³ÉÁÙÊ±ÊäÈëÎÄ¼şÊ§°Ü£º" & vbCrLf & buildErr, _
            vbExclamation, modConfig.APP_TITLE
 End Function
 
-' æŒ‰ sheet åå–å·¥ä½œè¡¨ï¼ˆä¸å­˜åœ¨è¿”å› Nothingï¼‰
+' °´ sheet ÃûÈ¡¹¤×÷±í£¨²»´æÔÚ·µ»Ø Nothing£©
 Private Function GetSheetByName(ByVal nm As String) As Worksheet
     Dim i As Long
     For i = 1 To ThisWorkbook.Sheets.Count
@@ -295,8 +303,8 @@ Private Function GetSheetByName(ByVal nm As String) As Worksheet
     Next i
 End Function
 
-' åœ¨å‰ 10 è¡Œä¸­å®šä½è¡¨å¤´ï¼ˆå«å…¨è§’ç©ºæ ¼æ¸…æ´—ï¼‰ï¼›æŒ‰åˆ«ååŒ¹é…åˆ—å·ã€‚
-' æœ€å°‘è¦æœ‰ ç¼–å· + é•¿åº¦ + æ•°é‡ ä¸‰åˆ—ï¼ˆä¸ multi_profile._map_header åŒå£å¾„ï¼‰ã€‚
+' ÔÚÇ° 10 ĞĞÖĞ¶¨Î»±íÍ·£¨º¬È«½Ç¿Õ¸ñÇåÏ´£©£»°´±ğÃûÆ¥ÅäÁĞºÅ¡£
+' ×îÉÙÒªÓĞ ±àºÅ + ³¤¶È + ÊıÁ¿ ÈıÁĞ£¨Óë multi_profile._map_header Í¬¿Ú¾¶£©¡£
 Private Function FindHeader(ws As Worksheet, ByRef headerRow As Long, _
                             ByRef colNumber As Long, ByRef colName As Long, _
                             ByRef colSpec As Long, ByRef colLength As Long, _
@@ -310,7 +318,7 @@ Private Function FindHeader(ws As Worksheet, ByRef headerRow As Long, _
         For c = 1 To ws.UsedRange.Columns.Count + 4
             h = CleanHeader(CStr(ws.Cells(r, c).Value))
             Select Case True
-                Case h = "":                      ' ç©ºå•å…ƒæ ¼
+                Case h = "":                      ' ¿Õµ¥Ôª¸ñ
                 Case MatchAlias(h, modConfig.ALIAS_NUMBER):  colNumber = c
                 Case MatchAlias(h, modConfig.ALIAS_NAME):    colName = c
                 Case MatchAlias(h, modConfig.ALIAS_SPEC):    colSpec = c
@@ -329,14 +337,14 @@ Private Function FindHeader(ws As Worksheet, ByRef headerRow As Long, _
     Next r
 End Function
 
-' è¡¨å¤´æ¸…æ´—ï¼šå»ç©ºæ ¼ï¼ˆå«å…¨è§’ï¼‰ä¸ä¸å¯è§å­—ç¬¦
+' ±íÍ·ÇåÏ´£ºÈ¥¿Õ¸ñ£¨º¬È«½Ç£©Óë²»¿É¼û×Ö·û
 Private Function CleanHeader(ByVal s As String) As String
     s = Replace(s, " ", "")
-    s = Replace(s, ChrW$(&H3000), "")   ' å…¨è§’ç©ºæ ¼
+    s = Replace(s, ChrW$(&H3000), "")   ' È«½Ç¿Õ¸ñ
     CleanHeader = Trim$(s)
 End Function
 
-' h æ˜¯å¦å‘½ä¸­åˆ«åä¸²ï¼ˆç«–çº¿åˆ†éš”ï¼‰
+' h ÊÇ·ñÃüÖĞ±ğÃû´®£¨ÊúÏß·Ö¸ô£©
 Private Function MatchAlias(ByVal h As String, ByVal aliases As String) As Boolean
     Dim parts() As String
     Dim i As Long
@@ -349,7 +357,7 @@ Private Function MatchAlias(ByVal h As String, ByVal aliases As String) As Boole
     Next i
 End Function
 
-' æŠŠæºå·¥ä½œç°¿çš„ sheet å€¼å¤åˆ¶åˆ°æ–°å·¥ä½œç°¿ï¼ˆæ— è¯¥ sheet åˆ™ä¸å»ºï¼‰
+' °ÑÔ´¹¤×÷²¾µÄ sheet Öµ¸´ÖÆµ½ĞÂ¹¤×÷²¾£¨ÎŞ¸Ã sheet Ôò²»½¨£©
 Private Sub CopySheetIfExists(ByVal wbSrc As Workbook, ByVal nm As String, ByVal wbDst As Workbook)
     Dim ws As Worksheet
     Dim i As Long
@@ -368,8 +376,8 @@ Private Sub CopySheetIfExists(ByVal wbSrc As Workbook, ByVal nm As String, ByVal
 End Sub
 
 ' ---------------------------------------------------------------------------
-' WriteBackï¼šParseJson â†’ ä¸‰ sheet å…¨é‡é‡å»ºï¼ˆæ¯æ¬¡è¦†ç›–ï¼Œä¸åŠ ä»»ä½•æ ‡è®°åˆ—ï¼‰ã€‚
-' æ’ç‰ˆäº¤ç»™ modLayoutã€‚è¿”å› "" æˆ–é”™è¯¯æè¿°ã€‚
+' WriteBack£ºParseJson ¡ú Èı sheet È«Á¿ÖØ½¨£¨Ã¿´Î¸²¸Ç£¬²»¼ÓÈÎºÎ±ê¼ÇÁĞ£©¡£
+' ÅÅ°æ½»¸ø modLayout¡£·µ»Ø "" »ò´íÎóÃèÊö¡£
 ' ---------------------------------------------------------------------------
 Public Function WriteBack(ByVal jsonText As String) As String
     Dim root As Object
@@ -378,13 +386,13 @@ Public Function WriteBack(ByVal jsonText As String) As String
 
     On Error GoTo fail
 
-    ' 1) è§£æ JSONï¼ˆJsonConverterï¼Œç¬¬ä¸‰æ–¹åŸæ ·å¼•å…¥ï¼‰
+    ' 1) ½âÎö JSON£¨JsonConverter£¬µÚÈı·½Ô­ÑùÒıÈë£©
     Set root = JsonConverter.ParseJson(jsonText)
 
-    ' 2) è½½å…¥ç±³é‡è¡¨å­—å…¸ï¼ˆæŒ‰å‹æè§„æ ¼ï¼‰
+    ' 2) ÔØÈëÃ×ÖØ±í×Öµä£¨°´ĞÍ²Ä¹æ¸ñ£©
     LoadWeightDict
 
-    ' 3) æ”¶é›†å‘Šè­¦ï¼šJSON warnings + è¿è¡ŒæœŸ @WARN + ç±³é‡ç¼ºå¤±å‘Šè­¦
+    ' 3) ÊÕ¼¯¸æ¾¯£ºJSON warnings + ÔËĞĞÆÚ @WARN + Ã×ÖØÈ±Ê§¸æ¾¯
     Dim alerts As Collection
     Set alerts = New Collection
     Dim jw As Variant
@@ -400,31 +408,31 @@ Public Function WriteBack(ByVal jsonText As String) As String
         Next w
     End If
 
-    ' 4) é‡å»ºä¸‰ä¸ªè¾“å‡º sheetï¼ˆé¡ºåºï¼šä¼˜åŒ–æ–¹æ¡ˆ / ææ–™å• / æ±‡æ€»ä¸å‘Šè­¦ï¼‰
+    ' 4) ÖØ½¨Èı¸öÊä³ö sheet£¨Ë³Ğò£ºÓÅ»¯·½°¸ / ÌáÁÏµ¥ / »ã×ÜÓë¸æ¾¯£©
     Application.DisplayAlerts = False
     RebuildSheet modConfig.SHEET_PLAN
     RebuildSheet modConfig.SHEET_PICKUP
     RebuildSheet modConfig.SHEET_SUMMARY
     Application.DisplayAlerts = True
 
-    ' --- ä¼˜åŒ–æ–¹æ¡ˆï¼šgroups[]ï¼ˆæ’ç‰ˆè§ modLayout.LayoutPlanSheetï¼‰---
+    ' --- ÓÅ»¯·½°¸£ºgroups[]£¨ÅÅ°æ¼û modLayout.LayoutPlanSheet£©---
     Dim wsPlan As Worksheet
     Set wsPlan = ThisWorkbook.Sheets(modConfig.SHEET_PLAN)
     Set groups = root("groups")
     WritePlanGroups wsPlan, groups
 
-    ' --- ææ–™å•ï¼šsummary.stock_summary + ç±³é‡è¡¨æŸ¥è¯¢ï¼ˆÂ§4.5 å£å¾„ï¼‰---
+    ' --- ÌáÁÏµ¥£ºsummary.stock_summary + Ã×ÖØ±í²éÑ¯£¨¡ì4.5 ¿Ú¾¶£©---
     Dim wsPickup As Worksheet
     Set wsPickup = ThisWorkbook.Sheets(modConfig.SHEET_PICKUP)
     Set summary = root("summary")
     WritePickupRows wsPickup, summary("stock_summary"), alerts
 
-    ' --- æ±‡æ€»ä¸å‘Šè­¦ ---
+    ' --- »ã×ÜÓë¸æ¾¯ ---
     Dim wsSummary As Worksheet
     Set wsSummary = ThisWorkbook.Sheets(modConfig.SHEET_SUMMARY)
     WriteSummaryRows wsSummary, root, alerts
 
-    ' 5) æ’ç‰ˆï¼ˆmodLayout è´Ÿè´£ç‰ˆå¼ä¸é¡µé¢è®¾ç½®ï¼‰
+    ' 5) ÅÅ°æ£¨modLayout ¸ºÔğ°æÊ½ÓëÒ³ÃæÉèÖÃ£©
     modLayout.LayoutPlanSheet wsPlan
     modLayout.LayoutPickupSheet wsPickup
     modLayout.LayoutSummarySheet wsSummary
@@ -434,15 +442,15 @@ Public Function WriteBack(ByVal jsonText As String) As String
 
 fail:
     Dim errDsc As String
-    errDsc = Err.Description            ' å…ˆå–æè¿°ï¼šOn Error è¯­å¥ä¼šé‡ç½® Err
+    errDsc = Err.Description            ' ÏÈÈ¡ÃèÊö£ºOn Error Óï¾ä»áÖØÖÃ Err
     On Error Resume Next
     Application.DisplayAlerts = True
     On Error GoTo 0
-    WriteBack = "JSON è§£ææˆ–å†™å›å‡ºé”™ï¼š" & errDsc & _
-                "ï¼ˆè‹¥ä¸ºæŸå JSONï¼Œè¯·æ£€æŸ¥æ±‚è§£ç¨‹åºè¾“å‡ºï¼‰"
+    WriteBack = "JSON ½âÎö»òĞ´»Ø³ö´í£º" & errDsc & _
+                "£¨ÈôÎªËğ»µ JSON£¬Çë¼ì²éÇó½â³ÌĞòÊä³ö£©"
 End Function
 
-' åˆ é™¤åŒå sheetï¼ˆå­˜åœ¨æ—¶ï¼‰å¹¶æ–°å»ºç©ºç™½ sheet
+' É¾³ıÍ¬Ãû sheet£¨´æÔÚÊ±£©²¢ĞÂ½¨¿Õ°× sheet
 Private Sub RebuildSheet(ByVal nm As String)
     Dim i As Long
     For i = ThisWorkbook.Sheets.Count To 1 Step -1
@@ -454,7 +462,7 @@ Private Sub RebuildSheet(ByVal nm As String)
     ThisWorkbook.Sheets(ThisWorkbook.Sheets.Count).Name = nm
 End Sub
 
-' ç±³é‡è¡¨ â†’ å­—å…¸ï¼ˆspec â†’ kg/mï¼‰ã€‚ç¼ºè¡¨æ—¶å­—å…¸ä¸ºç©ºï¼ˆåç»­é€æ¡å‘Šè­¦ï¼‰ã€‚
+' Ã×ÖØ±í ¡ú ×Öµä£¨spec ¡ú kg/m£©¡£È±±íÊ±×ÖµäÎª¿Õ£¨ºóĞøÖğÌõ¸æ¾¯£©¡£
 Private Sub LoadWeightDict()
     Dim ws As Worksheet
     Dim r As Long
@@ -474,7 +482,7 @@ Private Sub LoadWeightDict()
     Next r
 End Sub
 
-' JSON nullï¼ˆVBA-JSON è¿”å›å­—ç¬¦ä¸² "Null"ï¼‰è½¬ç©ºä¸²
+' JSON null£¨VBA-JSON ·µ»Ø×Ö·û´® "Null"£©×ª¿Õ´®
 Private Function JsonStr(ByVal v As Variant) As String
     If IsNull(v) Then
         JsonStr = ""
@@ -487,8 +495,8 @@ Private Function JsonStr(ByVal v As Variant) As String
 End Function
 
 ' ---------------------------------------------------------------------------
-' ä¼˜åŒ–æ–¹æ¡ˆæ•°æ®è£…è½½ï¼ˆç‰ˆå¼ç”± modLayout.LayoutPlanSheet æ–½åŠ ï¼‰
-' æ¯ç»„å—ï¼šå‹æåç§°/ç¼–å·/é¢œè‰²/é”¯ç¼ â†’ éœ€æ±‚æ˜ç»† â†’ è¡¨å¤´ â†’ æ–¹æ¡ˆè¡Œ â†’ åˆè®¡è¡Œ
+' ÓÅ»¯·½°¸Êı¾İ×°ÔØ£¨°æÊ½ÓÉ modLayout.LayoutPlanSheet Ê©¼Ó£©
+' Ã¿×é¿é£ºĞÍ²ÄÃû³Æ/±àºÅ/ÑÕÉ«/¾â·ì ¡ú ĞèÇóÃ÷Ï¸ ¡ú ±íÍ· ¡ú ·½°¸ĞĞ ¡ú ºÏ¼ÆĞĞ
 ' ---------------------------------------------------------------------------
 Private Sub WritePlanGroups(ByVal ws As Worksheet, ByVal groups As Object)
     Dim r As Long
@@ -497,52 +505,52 @@ Private Sub WritePlanGroups(ByVal ws As Worksheet, ByVal groups As Object)
     Dim i As Long
     Dim utilVal As Double
 
-    ' A1:H1 æ ‡é¢˜
-    ws.Cells(1, 1).Value = "ä¼˜åŒ–ä¸‹æ–™è¡¨"
-    ' ç¬¬ 2 è¡Œé¡¹ç›®ä¿¡æ¯
-    ws.Cells(2, 1).Value = "é¡¹ç›®åç§°:"
+    ' A1:H1 ±êÌâ
+    ws.Cells(1, 1).Value = "ÓÅ»¯ÏÂÁÏ±í"
+    ' µÚ 2 ĞĞÏîÄ¿ĞÅÏ¢
+    ws.Cells(2, 1).Value = "ÏîÄ¿Ãû³Æ:"
     ws.Cells(2, 2).Value = gProjectName
-    ws.Cells(2, 4).Value = "é¡¹ç›®ç¼–å·:"
+    ws.Cells(2, 4).Value = "ÏîÄ¿±àºÅ:"
     ws.Cells(2, 5).Value = gProjectNo
 
     r = 4
     For Each g In groups
         If JsonStr(g("error")) <> "" Then
-            ' å¤±è´¥ç»„å—ï¼šå¤´éƒ¨ + å¤±è´¥åŸå› ï¼ˆä¸ write_excel çš„å¤±è´¥å—åŒæ„ï¼‰
-            ws.Cells(r, 1).Value = "å‹æåç§°:"
+            ' Ê§°Ü×é¿é£ºÍ·²¿ + Ê§°ÜÔ­Òò£¨Óë write_excel µÄÊ§°Ü¿éÍ¬¹¹£©
+            ws.Cells(r, 1).Value = "ĞÍ²ÄÃû³Æ:"
             ws.Cells(r, 2).Value = JsonStr(g("name"))
-            ws.Cells(r, 3).Value = "ç¼–å·:"
+            ws.Cells(r, 3).Value = "±àºÅ:"
             ws.Cells(r, 4).Value = JsonStr(g("number"))
-            ws.Cells(r, 5).Value = "é¢œè‰²:"
+            ws.Cells(r, 5).Value = "ÑÕÉ«:"
             ws.Cells(r, 6).Value = JsonStr(g("color"))
             r = r + 1
-            ws.Cells(r, 1).Value = "æ±‚è§£å¤±è´¥:"
+            ws.Cells(r, 1).Value = "Çó½âÊ§°Ü:"
             ws.Cells(r, 2).Value = JsonStr(g("error"))
             r = r + 2
         Else
-            ' ç»„å¤´
-            ws.Cells(r, 1).Value = "å‹æåç§°:"
+            ' ×éÍ·
+            ws.Cells(r, 1).Value = "ĞÍ²ÄÃû³Æ:"
             ws.Cells(r, 2).Value = JsonStr(g("name"))
-            ws.Cells(r, 3).Value = "ç¼–å·:"
+            ws.Cells(r, 3).Value = "±àºÅ:"
             ws.Cells(r, 4).Value = JsonStr(g("number"))
-            ws.Cells(r, 5).Value = "é¢œè‰²:"
+            ws.Cells(r, 5).Value = "ÑÕÉ«:"
             ws.Cells(r, 6).Value = JsonStr(g("color"))
-            ws.Cells(r, 7).Value = "é”¯ç¼:"
+            ws.Cells(r, 7).Value = "¾â·ì:"
             ws.Cells(r, 8).Value = modRunner.gKerf
             r = r + 1
-            ' éœ€æ±‚æ˜ç»†ï¼ˆdemand é•¿åº¦â†’ä»¶æ•°ï¼Œé•¿åº¦é™åºï¼‰
-            ws.Cells(r, 1).Value = "éœ€æ±‚æ˜ç»†:"
+            ' ĞèÇóÃ÷Ï¸£¨demand ³¤¶È¡ú¼şÊı£¬³¤¶È½µĞò£©
+            ws.Cells(r, 1).Value = "ĞèÇóÃ÷Ï¸:"
             ws.Cells(r, 2).Value = DemandText(g("demand"))
             r = r + 1
-            ' æ–¹æ¡ˆè¡¨å¤´
-            ws.Cells(r, 1).Value = "åºå·"
-            ws.Cells(r, 2).Value = "ä¸‹æ–™æ–¹æ¡ˆ"
-            ws.Cells(r, 5).Value = "é•¿åº¦"
-            ws.Cells(r, 6).Value = "æ•°é‡"
-            ws.Cells(r, 7).Value = "ä½™æ–™"
-            ws.Cells(r, 8).Value = "åˆ©ç”¨ç‡"
+            ' ·½°¸±íÍ·
+            ws.Cells(r, 1).Value = "ĞòºÅ"
+            ws.Cells(r, 2).Value = "ÏÂÁÏ·½°¸"
+            ws.Cells(r, 5).Value = "³¤¶È"
+            ws.Cells(r, 6).Value = "ÊıÁ¿"
+            ws.Cells(r, 7).Value = "ÓàÁÏ"
+            ws.Cells(r, 8).Value = "ÀûÓÃÂÊ"
             r = r + 1
-            ' æ–¹æ¡ˆè¡Œï¼ˆB:D åˆå¹¶äº¤æ’ç‰ˆå¤„ç†ï¼›åˆ©ç”¨ç‡=çœŸå€¼ï¼Œæ—  +50 è™šé«˜ï¼‰
+            ' ·½°¸ĞĞ£¨B:D ºÏ²¢½»ÅÅ°æ´¦Àí£»ÀûÓÃÂÊ=ÕæÖµ£¬ÎŞ +50 Ğé¸ß£©
             i = 0
             For Each b In g("bars")
                 i = i + 1
@@ -553,7 +561,7 @@ Private Sub WritePlanGroups(ByVal ws As Worksheet, ByVal groups As Object)
                 If JsonStr(b("waste_tag")) = "" Then
                     ws.Cells(r, 7).Value = CLng(b("waste"))
                 Else
-                    ws.Cells(r, 7).Value = CLng(b("waste")) & "ï¼ˆ" & JsonStr(b("waste_tag")) & "ï¼‰"
+                    ws.Cells(r, 7).Value = CLng(b("waste")) & "£¨" & JsonStr(b("waste_tag")) & "£©"
                 End If
                 If CDbl(b("bar_len")) > 0 Then
                     utilVal = (CDbl(b("bar_len")) - CDbl(b("waste"))) / CDbl(b("bar_len"))
@@ -564,12 +572,12 @@ Private Sub WritePlanGroups(ByVal ws As Worksheet, ByVal groups As Object)
                 ws.Cells(r, 8).NumberFormat = "0.00%"
                 r = r + 1
             Next b
-            ' åˆè®¡è¡Œï¼šæ”¯æ•°åˆè®¡ / æ€»åŸæ–™ / ç»„åˆ©ç”¨ç‡ï¼ˆJSON çœŸå€¼ï¼‰
-            ws.Cells(r, 1).Value = "æ”¯æ•°åˆè®¡:"
+            ' ºÏ¼ÆĞĞ£ºÖ§ÊıºÏ¼Æ / ×ÜÔ­ÁÏ / ×éÀûÓÃÂÊ£¨JSON ÕæÖµ£©
+            ws.Cells(r, 1).Value = "Ö§ÊıºÏ¼Æ:"
             ws.Cells(r, 4).Value = CLng(g("total_bars"))
-            ws.Cells(r, 5).Value = "æ€»åŸæ–™:"
+            ws.Cells(r, 5).Value = "×ÜÔ­ÁÏ:"
             ws.Cells(r, 6).Value = CLng(g("material_total"))
-            ws.Cells(r, 7).Value = "ç»„åˆ©ç”¨ç‡:"
+            ws.Cells(r, 7).Value = "×éÀûÓÃÂÊ:"
             ws.Cells(r, 8).Value = CDbl(g("utilization"))
             ws.Cells(r, 8).NumberFormat = "0.00%"
             r = r + 2
@@ -577,7 +585,7 @@ Private Sub WritePlanGroups(ByVal ws As Worksheet, ByVal groups As Object)
     Next g
 End Sub
 
-' demandï¼ˆå­—ç¬¦ä¸²é”®â†’ä»¶æ•°ï¼‰è½¬ "[5800X2] [920X1]"ï¼Œé•¿åº¦é™åº
+' demand£¨×Ö·û´®¼ü¡ú¼şÊı£©×ª "[5800X2] [920X1]"£¬³¤¶È½µĞò
 Private Function DemandText(ByVal demand As Object) As String
     Dim keys() As Variant
     Dim i As Long, j As Long
@@ -586,7 +594,7 @@ Private Function DemandText(ByVal demand As Object) As String
 
     If demand Is Nothing Then Exit Function
     keys = demand.Keys
-    ' å†’æ³¡é™åºï¼ˆé”®ä¸ºå­—ç¬¦ä¸²å½¢å¼çš„æ•´æ•°é•¿åº¦ï¼‰
+    ' Ã°Åİ½µĞò£¨¼üÎª×Ö·û´®ĞÎÊ½µÄÕûÊı³¤¶È£©
     For i = LBound(keys) To UBound(keys) - 1
         For j = i + 1 To UBound(keys)
             If CDbl(keys(j)) > CDbl(keys(i)) Then
@@ -601,9 +609,9 @@ Private Function DemandText(ByVal demand As Object) As String
 End Function
 
 ' ---------------------------------------------------------------------------
-' ææ–™å•æ•°æ®è£…è½½ï¼ˆÂ§4.5 å£å¾„ï¼ŒXCTL è®°è´¦ç¼ºé™·ä¸ç§»æ¤ï¼‰ï¼š
-'   æŒ‰ (å‹æè§„æ ¼, æ¥æ–™é•¿åº¦) èšåˆï¼Œä¸€è¡Œ = stock_summary ä¸€é¡¹ï¼›
-'   æ€»é‡ = æ¥æ–™é•¿åº¦/1000 Ã— æ ¹æ•° Ã— ç±³é‡ï¼ˆæŒ‰å‹æè§„æ ¼æŸ¥ã€Œç±³é‡è¡¨ã€ï¼‰ã€‚
+' ÌáÁÏµ¥Êı¾İ×°ÔØ£¨¡ì4.5 ¿Ú¾¶£¬XCTL ¼ÇÕËÈ±Ïİ²»ÒÆÖ²£©£º
+'   °´ (ĞÍ²Ä¹æ¸ñ, À´ÁÏ³¤¶È) ¾ÛºÏ£¬Ò»ĞĞ = stock_summary Ò»Ïî£»
+'   ×ÜÖØ = À´ÁÏ³¤¶È/1000 ¡Á ¸ùÊı ¡Á Ã×ÖØ£¨°´ĞÍ²Ä¹æ¸ñ²é¡¸Ã×ÖØ±í¡¹£©¡£
 ' ---------------------------------------------------------------------------
 Private Sub WritePickupRows(ByVal ws As Worksheet, ByVal stockSummary As Object, ByVal alerts As Collection)
     Dim r As Long
@@ -618,21 +626,21 @@ Private Sub WritePickupRows(ByVal ws As Worksheet, ByVal stockSummary As Object,
     Dim sumWeight As Double
     Dim hasWeight As Boolean
 
-    ' æŠ¬å¤´ï¼ˆA1:K1 åˆå¹¶äº¤æ’ç‰ˆï¼‰
-    ws.Cells(1, 1).Value = "å‹æå¤‡æ–™å•"
+    ' Ì§Í·£¨A1:K1 ºÏ²¢½»ÅÅ°æ£©
+    ws.Cells(1, 1).Value = "ĞÍ²Ä±¸ÁÏµ¥"
 
-    ' é¡¹ç›®ä¿¡æ¯è¡Œ
-    ws.Cells(2, 1).Value = "é¡¹ç›®åç§°ï¼š" & gProjectName
-    ws.Cells(2, 4).Value = "é¡¹ç›®ç¼–å·ï¼š" & gProjectNo
+    ' ÏîÄ¿ĞÅÏ¢ĞĞ
+    ws.Cells(2, 1).Value = "ÏîÄ¿Ãû³Æ£º" & gProjectName
+    ws.Cells(2, 4).Value = "ÏîÄ¿±àºÅ£º" & gProjectNo
 
-    ' è¡¨å¤´è¡Œï¼ˆÂ§4.5 åˆ—ï¼šåºå·ï½œå‹æè§„æ ¼ï½œæ¥æ–™é•¿åº¦ï½œæ ¹æ•°ï½œå•ä½ï½œç±³é‡ï½œæ€»é‡ï¼‰
-    ws.Cells(3, 1).Value = "åºå·"
-    ws.Cells(3, 2).Value = "å‹æè§„æ ¼"
-    ws.Cells(3, 3).Value = "æ¥æ–™é•¿åº¦"
-    ws.Cells(3, 4).Value = "æ ¹æ•°"
-    ws.Cells(3, 5).Value = "å•ä½"
-    ws.Cells(3, 6).Value = "ç±³é‡"
-    ws.Cells(3, 7).Value = "æ€»é‡"
+    ' ±íÍ·ĞĞ£¨¡ì4.5 ÁĞ£ºĞòºÅ£üĞÍ²Ä¹æ¸ñ£üÀ´ÁÏ³¤¶È£ü¸ùÊı£üµ¥Î»£üÃ×ÖØ£ü×ÜÖØ£©
+    ws.Cells(3, 1).Value = "ĞòºÅ"
+    ws.Cells(3, 2).Value = "ĞÍ²Ä¹æ¸ñ"
+    ws.Cells(3, 3).Value = "À´ÁÏ³¤¶È"
+    ws.Cells(3, 4).Value = "¸ùÊı"
+    ws.Cells(3, 5).Value = "µ¥Î»"
+    ws.Cells(3, 6).Value = "Ã×ÖØ"
+    ws.Cells(3, 7).Value = "×ÜÖØ"
 
     r = 4
     i = 0
@@ -648,30 +656,30 @@ Private Sub WritePickupRows(ByVal ws As Worksheet, ByVal stockSummary As Object,
         ws.Cells(r, 2).Value = spec
         ws.Cells(r, 3).Value = barLen
         ws.Cells(r, 4).Value = barsCnt
-        ws.Cells(r, 5).Value = "æ”¯"
+        ws.Cells(r, 5).Value = "Ö§"
 
         If mWeightDict.Exists(spec) Then
             weight = mWeightDict(spec)
             ws.Cells(r, 6).Value = weight
-            ' æœ¬å®ç°å£å¾„ï¼šæ•´æ”¯æ¥æ–™å®é‡ = æ¥æ–™é•¿åº¦/1000 Ã— æ ¹æ•° Ã— ç±³é‡
-            ' ï¼ˆä¸ç§»æ¤ VBA åŸå¼ ä»¶é•¿/1000Ã—é‡‡è´­æ”¯æ•°Ã—ç±³é‡ çš„è®°è´¦ç¼ºé™·ï¼‰
+            ' ±¾ÊµÏÖ¿Ú¾¶£ºÕûÖ§À´ÁÏÊµÖØ = À´ÁÏ³¤¶È/1000 ¡Á ¸ùÊı ¡Á Ã×ÖØ
+            ' £¨²»ÒÆÖ² VBA Ô­Ê½ ¼ş³¤/1000¡Á²É¹ºÖ§Êı¡ÁÃ×ÖØ µÄ¼ÇÕËÈ±Ïİ£©
             totalWeight = barLen / 1000# * barsCnt * CDbl(weight)
             ws.Cells(r, 7).Value = totalWeight
             sumWeight = sumWeight + totalWeight
             hasWeight = True
         Else
-            ' ç¼ºç±³é‡ï¼šç•™ç©º + å‘Šè­¦ï¼ˆÂ§4.5ï¼‰
+            ' È±Ã×ÖØ£ºÁô¿Õ + ¸æ¾¯£¨¡ì4.5£©
             ws.Cells(r, 6).Value = ""
             ws.Cells(r, 7).Value = ""
-            alerts.Add "å‹æè§„æ ¼ " & spec & " ç¼ºç±³é‡ï¼Œæ€»é‡æœªè®¡"
+            alerts.Add "ĞÍ²Ä¹æ¸ñ " & spec & " È±Ã×ÖØ£¬×ÜÖØÎ´¼Æ"
         End If
         sumBars = sumBars + barsCnt
         r = r + 1
     Next s
 
-    ' åˆè®¡è¡Œï¼šSUM æ ¹æ•°ä¸æ€»é‡
+    ' ºÏ¼ÆĞĞ£ºSUM ¸ùÊıÓë×ÜÖØ
     If i > 0 Then
-        ws.Cells(r, 1).Value = "åˆè®¡"
+        ws.Cells(r, 1).Value = "ºÏ¼Æ"
         ws.Cells(r, 4).Value = sumBars
         If hasWeight Then
             ws.Cells(r, 7).Value = sumWeight
@@ -682,19 +690,19 @@ Private Sub WritePickupRows(ByVal ws As Worksheet, ByVal stockSummary As Object,
         r = r + 1
     End If
 
-    ' ç­¾åæ ç›®è¡Œï¼ˆç…§ XCTLã€Œå‹æææ–™ç­¾åæ ç›®ã€ç§»æ¤ï¼šè®¾è®¡/æ ¡å¯¹/å®¡æ ¸/ä»“åº“/é‡‡è´­/é¢†æ–™ï¼‰
+    ' Ç©ÃûÀ¸Ä¿ĞĞ£¨ÕÕ XCTL¡¸ĞÍ²ÄÌáÁÏÇ©ÃûÀ¸Ä¿¡¹ÒÆÖ²£ºÉè¼Æ/Ğ£¶Ô/ÉóºË/²Ö¿â/²É¹º/ÁìÁÏ£©
     r = r + 1
-    ws.Cells(r, 1).Value = "è®¾è®¡:"
-    ws.Cells(r, 3).Value = "æ ¡å¯¹:"
-    ws.Cells(r, 4).Value = "å®¡æ ¸:"
-    ws.Cells(r, 6).Value = "ä»“åº“:"
-    ws.Cells(r, 8).Value = "é‡‡è´­:"
-    ws.Cells(r, 10).Value = "é¢†æ–™:"
+    ws.Cells(r, 1).Value = "Éè¼Æ:"
+    ws.Cells(r, 3).Value = "Ğ£¶Ô:"
+    ws.Cells(r, 4).Value = "ÉóºË:"
+    ws.Cells(r, 6).Value = "²Ö¿â:"
+    ws.Cells(r, 8).Value = "²É¹º:"
+    ws.Cells(r, 10).Value = "ÁìÁÏ:"
 End Sub
 
 ' ---------------------------------------------------------------------------
-' æ±‡æ€»ä¸å‘Šè­¦æ•°æ®è£…è½½ï¼š
-'   â‘  å„ç»„åˆ©ç”¨ç‡è¡¨ â‘¡ å¤±è´¥ç»„åŠåŸå›  â‘¢ å‘Šè­¦åˆ—è¡¨ â‘£ æ€»åˆ©ç”¨ç‡
+' »ã×ÜÓë¸æ¾¯Êı¾İ×°ÔØ£º
+'   ¢Ù ¸÷×éÀûÓÃÂÊ±í ¢Ú Ê§°Ü×é¼°Ô­Òò ¢Û ¸æ¾¯ÁĞ±í ¢Ü ×ÜÀûÓÃÂÊ
 ' ---------------------------------------------------------------------------
 Private Sub WriteSummaryRows(ByVal ws As Worksheet, ByVal root As Object, ByVal alerts As Collection)
     Dim r As Long
@@ -705,18 +713,18 @@ Private Sub WriteSummaryRows(ByVal ws As Worksheet, ByVal root As Object, ByVal 
 
     Set summary = root("summary")
 
-    ws.Cells(1, 1).Value = "æ±‡æ€»ä¸å‘Šè­¦"
+    ws.Cells(1, 1).Value = "»ã×ÜÓë¸æ¾¯"
     r = 3
 
-    ' â‘  å„ç»„åˆ©ç”¨ç‡è¡¨ï¼ˆç»„å/ç¼–å·/é¢œè‰²/æ”¯æ•°/æ€»åŸæ–™/ç»„åˆ©ç”¨ç‡ï¼‰
-    ws.Cells(r, 1).Value = "ä¸€ã€å„ç»„åˆ©ç”¨ç‡ï¼ˆåˆ©ç”¨ç‡ = éœ€æ±‚æ€»é•¿ Ã· åŸæ–™æ€»é•¿ï¼‰"
+    ' ¢Ù ¸÷×éÀûÓÃÂÊ±í£¨×éÃû/±àºÅ/ÑÕÉ«/Ö§Êı/×ÜÔ­ÁÏ/×éÀûÓÃÂÊ£©
+    ws.Cells(r, 1).Value = "Ò»¡¢¸÷×éÀûÓÃÂÊ£¨ÀûÓÃÂÊ = ĞèÇó×Ü³¤ ¡Â Ô­ÁÏ×Ü³¤£©"
     r = r + 1
-    ws.Cells(r, 1).Value = "ç»„å"
-    ws.Cells(r, 2).Value = "ç¼–å·"
-    ws.Cells(r, 3).Value = "é¢œè‰²"
-    ws.Cells(r, 4).Value = "æ”¯æ•°"
-    ws.Cells(r, 5).Value = "æ€»åŸæ–™"
-    ws.Cells(r, 6).Value = "ç»„åˆ©ç”¨ç‡"
+    ws.Cells(r, 1).Value = "×éÃû"
+    ws.Cells(r, 2).Value = "±àºÅ"
+    ws.Cells(r, 3).Value = "ÑÕÉ«"
+    ws.Cells(r, 4).Value = "Ö§Êı"
+    ws.Cells(r, 5).Value = "×ÜÔ­ÁÏ"
+    ws.Cells(r, 6).Value = "×éÀûÓÃÂÊ"
     r = r + 1
     For Each g In root("groups")
         ws.Cells(r, 1).Value = JsonStr(g("name"))
@@ -735,13 +743,13 @@ Private Sub WriteSummaryRows(ByVal ws As Worksheet, ByVal root As Object, ByVal 
         r = r + 1
     Next g
 
-    ' â‘¡ å¤±è´¥ç»„åŠåŸå› ï¼ˆJSON failed_groupsï¼Œå«åˆ†æ¨¡å¼æç¤ºï¼‰
+    ' ¢Ú Ê§°Ü×é¼°Ô­Òò£¨JSON failed_groups£¬º¬·ÖÄ£Ê½ÌáÊ¾£©
     r = r + 1
-    ws.Cells(r, 1).Value = "äºŒã€å¤±è´¥ç»„åŠåŸå› "
+    ws.Cells(r, 1).Value = "¶ş¡¢Ê§°Ü×é¼°Ô­Òò"
     r = r + 1
-    ws.Cells(r, 1).Value = "åºå·"
-    ws.Cells(r, 2).Value = "ç»„å"
-    ws.Cells(r, 3).Value = "åŸå› "
+    ws.Cells(r, 1).Value = "ĞòºÅ"
+    ws.Cells(r, 2).Value = "×éÃû"
+    ws.Cells(r, 3).Value = "Ô­Òò"
     r = r + 1
     If Not IsNull(summary("failed_groups")) Then
         For Each f In summary("failed_groups")
@@ -752,13 +760,13 @@ Private Sub WriteSummaryRows(ByVal ws As Worksheet, ByVal root As Object, ByVal 
         Next f
     End If
     If CLng(summary("failed")) = 0 Then
-        ws.Cells(r, 3).Value = "ï¼ˆæ— å¤±è´¥ç»„ï¼‰"
+        ws.Cells(r, 3).Value = "£¨ÎŞÊ§°Ü×é£©"
         r = r + 1
     End If
 
-    ' â‘¢ å‘Šè­¦åˆ—è¡¨ï¼ˆwarnings åŸæ–‡ï¼Œå«æ–­è´§å‰”é™¤å‘Šè­¦ï¼›ç±³é‡ç¼ºå¤±å‘Šè­¦å·²å¹¶å…¥ï¼‰
+    ' ¢Û ¸æ¾¯ÁĞ±í£¨warnings Ô­ÎÄ£¬º¬¶Ï»õÌŞ³ı¸æ¾¯£»Ã×ÖØÈ±Ê§¸æ¾¯ÒÑ²¢Èë£©
     r = r + 1
-    ws.Cells(r, 1).Value = "ä¸‰ã€å‘Šè­¦"
+    ws.Cells(r, 1).Value = "Èı¡¢¸æ¾¯"
     r = r + 1
     i = 0
     Dim a As Variant
@@ -769,13 +777,13 @@ Private Sub WriteSummaryRows(ByVal ws As Worksheet, ByVal root As Object, ByVal 
         r = r + 1
     Next a
     If i = 0 Then
-        ws.Cells(r, 2).Value = "ï¼ˆæ— å‘Šè­¦ï¼‰"
+        ws.Cells(r, 2).Value = "£¨ÎŞ¸æ¾¯£©"
         r = r + 1
     End If
 
-    ' â‘£ æ€»åˆ©ç”¨ç‡ï¼ˆä»…è®¡æˆåŠŸç»„ï¼ŒÂ§3 å£å¾„ï¼‰
+    ' ¢Ü ×ÜÀûÓÃÂÊ£¨½ö¼Æ³É¹¦×é£¬¡ì3 ¿Ú¾¶£©
     r = r + 1
-    ws.Cells(r, 1).Value = "å››ã€æ€»åˆ©ç”¨ç‡ï¼ˆä»…è®¡æˆåŠŸç»„ï¼‰"
+    ws.Cells(r, 1).Value = "ËÄ¡¢×ÜÀûÓÃÂÊ£¨½ö¼Æ³É¹¦×é£©"
     ws.Cells(r, 3).Value = CDbl(summary("utilization"))
     ws.Cells(r, 3).NumberFormat = "0.00%"
 End Sub

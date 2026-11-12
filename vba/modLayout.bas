@@ -1,24 +1,24 @@
 Attribute VB_Name = "modLayout"
 '*****************************************************************************
-' modLayout.bas  -  B é€šé“ Excel å£³ï¼šä¸‰ sheet æ’ç‰ˆï¼ˆæ¨¡å—15 / XCTL ç§»æ¤ï¼‰
+' modLayout.bas  -  B Í¨µÀ Excel ¿Ç£ºÈı sheet ÅÅ°æ£¨Ä£¿é15 / XCTL ÒÆÖ²£©
 '*****************************************************************************
-' è®¾è®¡ä¾æ®ï¼šã€Šæ¶æ„è®¾è®¡_Aå†…æ ¸æ”¶å£_BExcelå£³.mdã€‹ Â§4.4ã€Â§4.5
-' æ’ç‰ˆå‚æ•°é€æ¡å¯¹ç…§ reference æºç ï¼š
-'   - ä¼˜åŒ–æ–¹æ¡ˆ =ã€Œä¼˜åŒ–å•æ’ç‰ˆã€(æ¨¡å—15:468-513) + XCYH åˆ—å®½ä¿®æ­£ (æ¨¡å—15:437-443)ï¼›
-'   - ææ–™å•   =ã€ŒXCTLã€(æ¨¡å—15:551-606) +ã€Œå‹æææ–™ç­¾åæ ç›®ã€(æ¨¡å—15:618-666)ï¼›
-'   - æ±‡æ€»ä¸å‘Šè­¦ = æ—  VBA åŸå‹ï¼Œé£æ ¼å¯¹é½ï¼ˆæ¥·ä½“åŠ ç²—è¾¹æ¡†ï¼‰ã€‚
-' æœ‰æ„ä¸ç§»æ¤é¡¹ï¼ˆè®°è´¦ç¼ºé™·ï¼ŒÂ§3 å†³è£‚åŸåˆ™ï¼‰ï¼š
-'   - é•¿åº¦åˆ— +50 è™šé«˜ï¼ˆæ¨¡å—2:234ï¼‰â€”â€”åˆ©ç”¨ç‡/é•¿åº¦ä¸€å¾‹ç”¨ JSON çœŸå€¼ï¼›
-'   - æ”¯æ•° -0.5 æŠ¹é›¶ï¼ˆæ¨¡å—2:242ï¼‰ï¼›
-'   - ææ–™å•æ€»é‡å…¬å¼ ä»¶é•¿/1000Ã—é‡‡è´­æ”¯æ•°Ã—ç±³é‡ï¼ˆæ¨¡å—15:589ï¼‰â†’ æ”¹æ•´æ”¯å®é‡å£å¾„
-'     ï¼ˆå…¬å¼å·²åœ¨ modData.WritePickupRows æŒ‰ æ¥æ–™é•¿åº¦/1000Ã—æ ¹æ•°Ã—ç±³é‡ è®¡ç®—ï¼‰ã€‚
-' ç¡¬çº¦æŸï¼šæ’ç‰ˆæ‰€ç”¨ä»»ä½•å­—ç¬¦ä¸²ä¸å¾—å«ã€Œæ–°å¢ã€äºŒå­—ã€‚
+' Éè¼ÆÒÀ¾İ£º¡¶¼Ü¹¹Éè¼Æ_AÄÚºËÊÕ¿Ú_BExcel¿Ç.md¡· ¡ì4.4¡¢¡ì4.5
+' ÅÅ°æ²ÎÊıÖğÌõ¶ÔÕÕ reference Ô´Âë£º
+'   - ÓÅ»¯·½°¸ =¡¸ÓÅ»¯µ¥ÅÅ°æ¡¹(Ä£¿é15:468-513) + XCYH ÁĞ¿íĞŞÕı (Ä£¿é15:437-443)£»
+'   - ÌáÁÏµ¥   =¡¸XCTL¡¹(Ä£¿é15:551-606) +¡¸ĞÍ²ÄÌáÁÏÇ©ÃûÀ¸Ä¿¡¹(Ä£¿é15:618-666)£»
+'   - »ã×ÜÓë¸æ¾¯ = ÎŞ VBA Ô­ĞÍ£¬·ç¸ñ¶ÔÆë£¨¿¬Ìå¼Ó´Ö±ß¿ò£©¡£
+' ÓĞÒâ²»ÒÆÖ²Ïî£¨¼ÇÕËÈ±Ïİ£¬¡ì3 ¾öÁÑÔ­Ôò£©£º
+'   - ³¤¶ÈÁĞ +50 Ğé¸ß£¨Ä£¿é2:234£©¡ª¡ªÀûÓÃÂÊ/³¤¶ÈÒ»ÂÉÓÃ JSON ÕæÖµ£»
+'   - Ö§Êı -0.5 Ä¨Áã£¨Ä£¿é2:242£©£»
+'   - ÌáÁÏµ¥×ÜÖØ¹«Ê½ ¼ş³¤/1000¡Á²É¹ºÖ§Êı¡ÁÃ×ÖØ£¨Ä£¿é15:589£©¡ú ¸ÄÕûÖ§ÊµÖØ¿Ú¾¶
+'     £¨¹«Ê½ÒÑÔÚ modData.WritePickupRows °´ À´ÁÏ³¤¶È/1000¡Á¸ùÊı¡ÁÃ×ÖØ ¼ÆËã£©¡£
+' Ó²Ô¼Êø£ºÅÅ°æËùÓÃÈÎºÎ×Ö·û´®²»µÃº¬¡¸ĞÂÔö¡¹¶ş×Ö¡£
 '*****************************************************************************
 
 Option Explicit
 
 ' ---------------------------------------------------------------------------
-' LayoutPlanSheetï¼šä¼˜åŒ–æ–¹æ¡ˆæ’ç‰ˆï¼ˆç§»æ¤ã€Œä¼˜åŒ–å•æ’ç‰ˆã€ï¼‰
+' LayoutPlanSheet£ºÓÅ»¯·½°¸ÅÅ°æ£¨ÒÆÖ²¡¸ÓÅ»¯µ¥ÅÅ°æ¡¹£©
 ' ---------------------------------------------------------------------------
 Public Sub LayoutPlanSheet(ByVal ws As Worksheet)
     Dim lastRow As Long
@@ -27,19 +27,19 @@ Public Sub LayoutPlanSheet(ByVal ws As Worksheet)
     On Error GoTo fail
     Application.ScreenUpdating = False
 
-    ws.Activate   ' æ’ç‰ˆä¾‹å¤–å…è®¸ Activateï¼ˆVBA æ’ç‰ˆæƒ¯ä¾‹ï¼ŒÂ§7.2ï¼‰
+    ws.Activate   ' ÅÅ°æÀıÍâÔÊĞí Activate£¨VBA ÅÅ°æ¹ßÀı£¬¡ì7.2£©
 
-    ' å…¨è¡¨ï¼šè¾¹æ¡† / åŠ ç²— 12 å·æ¥·ä½“å±…ä¸­ï¼ˆæ¨¡å—15:471-473 + Â§4.4 æ¥·ä½“å£å¾„ï¼‰
+    ' È«±í£º±ß¿ò / ¼Ó´Ö 12 ºÅ¿¬Ìå¾ÓÖĞ£¨Ä£¿é15:471-473 + ¡ì4.4 ¿¬Ìå¿Ú¾¶£©
     With ws.UsedRange
         .Borders.LineStyle = 1
-        .Font.Name = "æ¥·ä½“"
+        .Font.Name = "¿¬Ìå"
         .Font.size = 12
         .Font.Bold = True
         .HorizontalAlignment = xlCenter
     End With
 
-    ' åˆ—å®½ï¼šA=12 B=30 C=30 D=25 E..G=6 H=9
-    ' ï¼ˆæ¨¡å—15:475-482 + XCYH æ¨¡å—15:439-442 çš„ B/C=30 ä¿®æ­£ï¼‰
+    ' ÁĞ¿í£ºA=12 B=30 C=30 D=25 E..G=6 H=9
+    ' £¨Ä£¿é15:475-482 + XCYH Ä£¿é15:439-442 µÄ B/C=30 ĞŞÕı£©
     ws.Columns(1).ColumnWidth = 12
     ws.Columns(2).ColumnWidth = 30
     ws.Columns(3).ColumnWidth = 30
@@ -49,7 +49,7 @@ Public Sub LayoutPlanSheet(ByVal ws As Worksheet)
     ws.Columns(7).ColumnWidth = 6
     ws.Columns(8).ColumnWidth = 9
 
-    ' æ ‡é¢˜ A1:H1 åˆå¹¶ã€è¡Œé«˜ 30ã€20 å·å±…ä¸­ï¼ˆæ¨¡å—15:484-492ï¼‰
+    ' ±êÌâ A1:H1 ºÏ²¢¡¢ĞĞ¸ß 30¡¢20 ºÅ¾ÓÖĞ£¨Ä£¿é15:484-492£©
     With ws.Range("A1:H1")
         .Merge
         .HorizontalAlignment = xlCenter
@@ -57,7 +57,7 @@ Public Sub LayoutPlanSheet(ByVal ws As Worksheet)
     ws.Rows(1).RowHeight = 30
     ws.Range("A1").Font.size = 20
 
-    ' ç¬¬ 2 è¡Œé¡¹ç›®ä¿¡æ¯ï¼šA2="é¡¹ç›®åç§°:" B2:C2 åˆå¹¶ã€D2="é¡¹ç›®ç¼–å·:" E2:H2 åˆå¹¶ã€16 å·
+    ' µÚ 2 ĞĞÏîÄ¿ĞÅÏ¢£ºA2="ÏîÄ¿Ãû³Æ:" B2:C2 ºÏ²¢¡¢D2="ÏîÄ¿±àºÅ:" E2:H2 ºÏ²¢¡¢16 ºÅ
     With ws.Range("B2:C2")
         .Merge
         .HorizontalAlignment = xlCenter
@@ -69,35 +69,35 @@ Public Sub LayoutPlanSheet(ByVal ws As Worksheet)
     ws.Rows(2).RowHeight = 25
     ws.Range("A2:H2").Font.size = 16
 
-    ' æ•°æ®åŒºè¡Œé«˜ç»Ÿä¸€ 22ï¼ˆæœ¬ç‰ˆæ— å›¾ç‰‡å¯¼å…¥ï¼Œä¸è®¾æ¨¡å—15 çš„ 75 å›¾ä½è¡Œé«˜ï¼‰
+    ' Êı¾İÇøĞĞ¸ßÍ³Ò» 22£¨±¾°æÎŞÍ¼Æ¬µ¼Èë£¬²»ÉèÄ£¿é15 µÄ 75 Í¼Î»ĞĞ¸ß£©
     lastRow = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row
     For i = 4 To lastRow
         ws.Rows(i).RowHeight = 22
     Next i
 
-    ' éœ€æ±‚æ˜ç»†è¡Œ B:H åˆå¹¶
-    MergeRowsByLabel ws, "éœ€æ±‚æ˜ç»†:", "B", "H", lastRow
-    ' æ±‚è§£å¤±è´¥è¡Œ B:H åˆå¹¶
-    MergeRowsByLabel ws, "æ±‚è§£å¤±è´¥:", "B", "H", lastRow
-    ' æ–¹æ¡ˆè¡¨å¤´è¡Œ B:D åˆå¹¶ï¼ˆä¸‹æ–™æ–¹æ¡ˆï¼Œæ¨¡å—15:225ï¼‰
-    MergeRowsByLabel ws, "ä¸‹æ–™æ–¹æ¡ˆ", "B", "D", lastRow
-    ' æ–¹æ¡ˆè¡Œé€è¡Œ B:D åˆå¹¶ï¼ˆæ¨¡å—15:232-233 å¯¹æ¯ä¸ªæ–¹æ¡ˆè¡Œåˆå¹¶åŒå£å¾„ï¼‰
+    ' ĞèÇóÃ÷Ï¸ĞĞ B:H ºÏ²¢
+    MergeRowsByLabel ws, "ĞèÇóÃ÷Ï¸:", "B", "H", lastRow
+    ' Çó½âÊ§°ÜĞĞ B:H ºÏ²¢
+    MergeRowsByLabel ws, "Çó½âÊ§°Ü:", "B", "H", lastRow
+    ' ·½°¸±íÍ·ĞĞ B:D ºÏ²¢£¨ÏÂÁÏ·½°¸£¬Ä£¿é15:225£©
+    MergeRowsByLabel ws, "ÏÂÁÏ·½°¸", "B", "D", lastRow
+    ' ·½°¸ĞĞÖğĞĞ B:D ºÏ²¢£¨Ä£¿é15:232-233 ¶ÔÃ¿¸ö·½°¸ĞĞºÏ²¢Í¬¿Ú¾¶£©
     For i = 4 To lastRow
         If CStr(ws.Cells(i, 1).Value) Like "*#" Then
             ws.Range("B" & CStr(i) & ":D" & CStr(i)).Merge
         End If
     Next i
-    ' åˆè®¡è¡Œæ ‡ç­¾ A:C åˆå¹¶
-    MergeRowsByLabel ws, "æ”¯æ•°åˆè®¡:", "A", "C", lastRow
+    ' ºÏ¼ÆĞĞ±êÇ© A:C ºÏ²¢
+    MergeRowsByLabel ws, "Ö§ÊıºÏ¼Æ:", "A", "C", lastRow
 
-    ' é¡µé¢è®¾ç½®ï¼ˆæ¨¡å—15:496-499ã€501ï¼‰
+    ' Ò³ÃæÉèÖÃ£¨Ä£¿é15:496-499¡¢501£©
     With ws.PageSetup
         .PrintTitleRows = "$1:$2"
         .PrintArea = ""
-        .CenterFooter = "ç¬¬ &P é¡µï¼Œå…± &N é¡µ"
+        .CenterFooter = "µÚ &P Ò³£¬¹² &N Ò³"
     End With
 
-    ' åˆ†é¡µé¢„è§ˆç¼©æ”¾ 65ï¼ˆæ¨¡å—15:511-512ï¼‰
+    ' ·ÖÒ³Ô¤ÀÀËõ·Å 65£¨Ä£¿é15:511-512£©
     ws.Activate
     ActiveWindow.View = xlPageBreakPreview
     ActiveWindow.Zoom = 65
@@ -106,10 +106,10 @@ Public Sub LayoutPlanSheet(ByVal ws As Worksheet)
     Exit Sub
 fail:
     Application.ScreenUpdating = True
-    ' æ’ç‰ˆå¤±è´¥ä¸é˜»æ–­æ•°æ®äº¤ä»˜ï¼šé™é»˜ï¼ˆæ•°æ®å·²å†™å¥½ï¼‰
+    ' ÅÅ°æÊ§°Ü²»×è¶ÏÊı¾İ½»¸¶£º¾²Ä¬£¨Êı¾İÒÑĞ´ºÃ£©
 End Sub
 
-' åœ¨ A åˆ—æ‰¾åˆ° label çš„è¡Œï¼ŒæŠŠ colFrom:colTo åˆå¹¶ï¼ˆæ¯è¡Œè‡³å¤šä¸€æ¬¡ï¼Œå…¨è¡¨æ‰«æï¼‰
+' ÔÚ A ÁĞÕÒµ½ label µÄĞĞ£¬°Ñ colFrom:colTo ºÏ²¢£¨Ã¿ĞĞÖÁ¶àÒ»´Î£¬È«±íÉ¨Ãè£©
 Private Sub MergeRowsByLabel(ByVal ws As Worksheet, ByVal label As String, _
                              ByVal colFrom As String, ByVal colTo As String, _
                              ByVal lastRow As Long)
@@ -128,7 +128,7 @@ Private Sub MergeRowsByLabel(ByVal ws As Worksheet, ByVal label As String, _
 End Sub
 
 ' ---------------------------------------------------------------------------
-' LayoutPickupSheetï¼šææ–™å•æ’ç‰ˆï¼ˆç§»æ¤ã€ŒXCTLã€+ã€Œå‹æææ–™ç­¾åæ ç›®ã€ï¼‰
+' LayoutPickupSheet£ºÌáÁÏµ¥ÅÅ°æ£¨ÒÆÖ²¡¸XCTL¡¹+¡¸ĞÍ²ÄÌáÁÏÇ©ÃûÀ¸Ä¿¡¹£©
 ' ---------------------------------------------------------------------------
 Public Sub LayoutPickupSheet(ByVal ws As Worksheet)
     Dim lastRow As Long
@@ -138,16 +138,16 @@ Public Sub LayoutPickupSheet(ByVal ws As Worksheet)
 
     ws.Activate
 
-    ' å…¨è¡¨ï¼šæ¥·ä½“ 12 å·åŠ ç²—ã€è¾¹æ¡†ã€å±…ä¸­ï¼ˆXCTL æ¨¡å—15:554-558ï¼‰
+    ' È«±í£º¿¬Ìå 12 ºÅ¼Ó´Ö¡¢±ß¿ò¡¢¾ÓÖĞ£¨XCTL Ä£¿é15:554-558£©
     With ws.UsedRange
         .Borders.LineStyle = 1
-        .Font.Name = "æ¥·ä½“"
+        .Font.Name = "¿¬Ìå"
         .Font.size = 12
         .Font.Bold = True
         .HorizontalAlignment = xlCenter
     End With
 
-    ' åˆ—å®½ï¼ˆæ¨¡å—15:648-656ï¼‰ï¼šA=4 B=20 C=20 D=15 E/F/G=10ï¼›H..K å¯¹é½ææ–™å•è·¨åº¦
+    ' ÁĞ¿í£¨Ä£¿é15:648-656£©£ºA=4 B=20 C=20 D=15 E/F/G=10£»H..K ¶ÔÆëÌáÁÏµ¥¿ç¶È
     ws.Columns(1).ColumnWidth = 4
     ws.Columns(2).ColumnWidth = 20
     ws.Columns(3).ColumnWidth = 20
@@ -160,7 +160,7 @@ Public Sub LayoutPickupSheet(ByVal ws As Worksheet)
     ws.Columns(10).ColumnWidth = 10
     ws.Columns(11).ColumnWidth = 12
 
-    ' æ ‡é¢˜ï¼šA1:K1 åˆå¹¶ã€è¡Œé«˜ 30ã€25 å·ï¼ˆæ¨¡å—15:553ã€577-578ã€660-661ï¼‰
+    ' ±êÌâ£ºA1:K1 ºÏ²¢¡¢ĞĞ¸ß 30¡¢25 ºÅ£¨Ä£¿é15:553¡¢577-578¡¢660-661£©
     With ws.Range("A1:K1")
         .Merge
         .HorizontalAlignment = xlCenter
@@ -168,7 +168,7 @@ Public Sub LayoutPickupSheet(ByVal ws As Worksheet)
     ws.Rows(1).RowHeight = 30
     ws.Range("A1").Font.size = 25
 
-    ' é¡¹ç›®ä¿¡æ¯è¡Œï¼ˆæ¨¡å—15:597-601 ç‰ˆå¼ï¼‰ï¼šA2:C2ã€D2:G2 åˆå¹¶ï¼Œè¡Œé«˜ 15
+    ' ÏîÄ¿ĞÅÏ¢ĞĞ£¨Ä£¿é15:597-601 °æÊ½£©£ºA2:C2¡¢D2:G2 ºÏ²¢£¬ĞĞ¸ß 15
     With ws.Range("A2:C2")
         .Merge
         .HorizontalAlignment = xlLeft
@@ -179,18 +179,18 @@ Public Sub LayoutPickupSheet(ByVal ws As Worksheet)
     End With
     ws.Rows(2).RowHeight = 15
 
-    ' ç±³é‡/æ€»é‡åˆ—æ•°å­—æ ¼å¼ï¼ˆç±³é‡è¡¨å£å¾„ï¼škg/m ä¿ç•™ 2 ä½å°æ•°ï¼ŒÂ§8 é»˜è®¤å†³ç­–ï¼‰
-    ' lastRow å– A åˆ—ï¼ˆåˆè®¡è¡Œ"åˆè®¡"ä¸ç­¾åè¡Œ"è®¾è®¡:"éƒ½åœ¨ A åˆ—ï¼Œç¡®ä¿è¦†ç›–ï¼‰
+    ' Ã×ÖØ/×ÜÖØÁĞÊı×Ö¸ñÊ½£¨Ã×ÖØ±í¿Ú¾¶£ºkg/m ±£Áô 2 Î»Ğ¡Êı£¬¡ì8 Ä¬ÈÏ¾ö²ß£©
+    ' lastRow È¡ A ÁĞ£¨ºÏ¼ÆĞĞ"ºÏ¼Æ"ÓëÇ©ÃûĞĞ"Éè¼Æ:"¶¼ÔÚ A ÁĞ£¬È·±£¸²¸Ç£©
     lastRow = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row
     ws.Range("F4:G" & CStr(lastRow)).NumberFormat = "0.00"
 
-    ' åˆè®¡è¡Œ A:C åˆå¹¶
-    MergeRowsByLabel ws, "åˆè®¡", "A", "C", lastRow
+    ' ºÏ¼ÆĞĞ A:C ºÏ²¢
+    MergeRowsByLabel ws, "ºÏ¼Æ", "A", "C", lastRow
 
-    ' ç­¾åæ ç›®è¡Œï¼ˆæ¨¡å—15:618-639ï¼‰ï¼šè®¾è®¡/æ ¡å¯¹/å®¡æ ¸/ä»“åº“/é‡‡è´­/é¢†æ–™ï¼Œ
-    ' ä¸¤ä¸¤åˆå¹¶ï¼ˆA:Bã€D:Eã€F:Gã€H:Iã€J:Kï¼‰ï¼Œè¡Œé«˜ 30ï¼Œå·¦å¯¹é½
+    ' Ç©ÃûÀ¸Ä¿ĞĞ£¨Ä£¿é15:618-639£©£ºÉè¼Æ/Ğ£¶Ô/ÉóºË/²Ö¿â/²É¹º/ÁìÁÏ£¬
+    ' Á½Á½ºÏ²¢£¨A:B¡¢D:E¡¢F:G¡¢H:I¡¢J:K£©£¬ĞĞ¸ß 30£¬×ó¶ÔÆë
     Dim sigRow As Long
-    sigRow = FindRowWithLabel(ws, "è®¾è®¡:", lastRow)
+    sigRow = FindRowWithLabel(ws, "Éè¼Æ:", lastRow)
     If sigRow > 0 Then
         ws.Rows(sigRow).RowHeight = 30
         ws.Range("A" & CStr(sigRow) & ":B" & CStr(sigRow)).Merge
@@ -201,12 +201,12 @@ Public Sub LayoutPickupSheet(ByVal ws As Worksheet)
         ws.Range("A" & CStr(sigRow) & ":K" & CStr(sigRow)).HorizontalAlignment = xlLeft
     End If
 
-    ' æ¨ªå‘æ‰“å°ï¼ˆæ¨¡å—15ã€Œæ¨ªå‘æ‰“å°ã€ï¼›XCTL æ˜¯å¤‡æ–™å•ï¼Œæ¨ªå‘æ‰æ”¾å¾—ä¸‹ K åˆ—ï¼‰
+    ' ºáÏò´òÓ¡£¨Ä£¿é15¡¸ºáÏò´òÓ¡¡¹£»XCTL ÊÇ±¸ÁÏµ¥£¬ºáÏò²Å·ÅµÃÏÂ K ÁĞ£©
     ws.PageSetup.Orientation = xlLandscape
     With ws.PageSetup
         .PrintTitleRows = "$1:$3"
         .PrintArea = ""
-        .CenterFooter = "ç¬¬ &P é¡µï¼Œå…± &N é¡µ"
+        .CenterFooter = "µÚ &P Ò³£¬¹² &N Ò³"
     End With
 
     Application.ScreenUpdating = True
@@ -216,7 +216,7 @@ fail:
 End Sub
 
 ' ---------------------------------------------------------------------------
-' LayoutSummarySheetï¼šæ±‡æ€»ä¸å‘Šè­¦æ’ç‰ˆï¼ˆæ—  VBA åŸå‹ï¼Œé£æ ¼å¯¹é½ï¼‰
+' LayoutSummarySheet£º»ã×ÜÓë¸æ¾¯ÅÅ°æ£¨ÎŞ VBA Ô­ĞÍ£¬·ç¸ñ¶ÔÆë£©
 ' ---------------------------------------------------------------------------
 Public Sub LayoutSummarySheet(ByVal ws As Worksheet)
     On Error GoTo fail
@@ -224,7 +224,7 @@ Public Sub LayoutSummarySheet(ByVal ws As Worksheet)
 
     With ws.UsedRange
         .Borders.LineStyle = 1
-        .Font.Name = "æ¥·ä½“"
+        .Font.Name = "¿¬Ìå"
         .Font.size = 12
         .Font.Bold = True
         .HorizontalAlignment = xlLeft
@@ -237,7 +237,7 @@ Public Sub LayoutSummarySheet(ByVal ws As Worksheet)
     ws.Columns(5).ColumnWidth = 12
     ws.Columns(6).ColumnWidth = 12
 
-    ' æ ‡é¢˜ A1:F1 åˆå¹¶
+    ' ±êÌâ A1:F1 ºÏ²¢
     With ws.Range("A1:F1")
         .Merge
         .HorizontalAlignment = xlCenter
@@ -252,7 +252,7 @@ fail:
     Application.ScreenUpdating = True
 End Sub
 
-' åœ¨ A åˆ—æ‰¾å« label çš„è¡Œå·ï¼Œæ‰¾ä¸åˆ°è¿”å› 0
+' ÔÚ A ÁĞÕÒº¬ label µÄĞĞºÅ£¬ÕÒ²»µ½·µ»Ø 0
 Private Function FindRowWithLabel(ByVal ws As Worksheet, ByVal label As String, _
                                   ByVal lastRow As Long) As Long
     Dim i As Long

@@ -1,16 +1,16 @@
 Attribute VB_Name = "modRunner"
 '*****************************************************************************
-' modRunner.bas  -  B é€šé“ Excel å£³ï¼šè¿›ç¨‹ç”Ÿå‘½å‘¨æœŸï¼ˆè°ƒ exe / è¿›åº¦è½®è¯¢ / åœæ­¢ï¼‰
+' modRunner.bas  -  B Í¨µÀ Excel ¿Ç£º½ø³ÌÉúÃüÖÜÆÚ£¨µ÷ exe / ½ø¶ÈÂÖÑ¯ / Í£Ö¹£©
 '*****************************************************************************
-' è®¾è®¡ä¾æ®ï¼šã€Šæ¶æ„è®¾è®¡_Aå†…æ ¸æ”¶å£_BExcelå£³.mdã€‹ Â§2ã€Â§4.2
-' æœºåˆ¶ï¼ˆå¯¹é½ Delphi åŸç¨‹åºï¼ŒÂ§5.1 äº¤æ¥æ–‡æ¡£ï¼‰ï¼š
-'   - WMI Win32_Process.Create å¯åŠ¨æ‰“åŒ… exeï¼ˆæ‹¿ PIDï¼‰ï¼Œå… API Declareï¼Œ64 ä½å®‰å…¨ï¼›
-'   - è½®è¯¢å¾ªç¯ DoEvents + Sleep(POLL_MS) è¯»è¿›åº¦æ–‡ä»¶åˆ·æ–°æ˜¾ç¤ºï¼Œ
-'     ç­‰ä»·äºåŸç¨‹åº TApplication.ProcessMessagesï¼ˆ@0x46E866/@0x46F8CBï¼‰ï¼›
-'   - åœæ­¢æŒ‰é’® = taskkill /PID /Fï¼ˆå¿ å® @0x471F34 ä¸€å¥ç½®ä½å³è¿”å›çš„é£æ ¼ï¼‰ï¼Œ
-'     è¿›ç¨‹æ¶ˆå¤±ä¸”æ—  @DONE â†’ åˆ¤å®š"å·²å–æ¶ˆ"ï¼Œä¸å†™å›ï¼ˆåŸç¨‹åºåœæ­¢å³å¼ƒï¼‰ã€‚
-' stdout åè®®è¡Œï¼ˆå†»ç»“ï¼ŒÂ§3.2ï¼‰ï¼š
-'   @META {...} / @WARN è£¸æ–‡æœ¬ / @PROGRESS {...} / @GROUP {...}
+' Éè¼ÆÒÀ¾İ£º¡¶¼Ü¹¹Éè¼Æ_AÄÚºËÊÕ¿Ú_BExcel¿Ç.md¡· ¡ì2¡¢¡ì4.2
+' »úÖÆ£¨¶ÔÆë Delphi Ô­³ÌĞò£¬¡ì5.1 ½»½ÓÎÄµµ£©£º
+'   - WMI Win32_Process.Create Æô¶¯´ò°ü exe£¨ÄÃ PID£©£¬Ãâ API Declare£¬64 Î»°²È«£»
+'   - ÂÖÑ¯Ñ­»· DoEvents + Sleep(POLL_MS) ¶Á½ø¶ÈÎÄ¼şË¢ĞÂÏÔÊ¾£¬
+'     µÈ¼ÛÓÚÔ­³ÌĞò TApplication.ProcessMessages£¨@0x46E866/@0x46F8CB£©£»
+'   - Í£Ö¹°´Å¥ = taskkill /PID /F£¨ÖÒÊµ @0x471F34 Ò»¾äÖÃÎ»¼´·µ»ØµÄ·ç¸ñ£©£¬
+'     ½ø³ÌÏûÊ§ÇÒÎŞ @DONE ¡ú ÅĞ¶¨"ÒÑÈ¡Ïû"£¬²»Ğ´»Ø£¨Ô­³ÌĞòÍ£Ö¹¼´Æú£©¡£
+' stdout Ğ­ÒéĞĞ£¨¶³½á£¬¡ì3.2£©£º
+'   @META {...} / @WARN ÂãÎÄ±¾ / @PROGRESS {...} / @GROUP {...}
 '   / @EARLY_STOP {...} / @RESULT {...} / @DONE {"status":"ok|stopped|error"}
 '*****************************************************************************
 
@@ -25,34 +25,42 @@ Option Explicit
 #End If
 
 ' ---------------------------------------------------------------------------
-' è¿è¡Œå‚æ•°ï¼ˆç”± modData åœ¨å¯åŠ¨å‰è£…è½½ï¼›ä¿æŒ RunOptimize è®¾è®¡ç­¾å Â§4.2ï¼‰
+' ÔËĞĞ²ÎÊı£¨ÓÉ modData ÔÚÆô¶¯Ç°×°ÔØ£»±£³Ö RunOptimize Éè¼ÆÇ©Ãû ¡ì4.2£©
 ' ---------------------------------------------------------------------------
 
 Public gMode As String            ' spec / fixed / variable
-Public gKerf As Long              ' é”¯ç¼ mm
-Public gRemnant As Long           ' ä½™æ–™é˜ˆå€¼ mm
-Public gStockList As String       ' fixed æ¨¡å¼æ¥æ–™é•¿åº¦ï¼Œç©ºæ ¼åˆ†éš”ï¼Œå¦‚ "6000 4800"
-Public gMinLen As Long            ' variable æ¨¡å¼æœ€å°é•¿
-Public gMaxLen As Long            ' variable æ¨¡å¼æœ€å¤§é•¿
-Public gStepLen As Long           ' variable æ¨¡å¼æ­¥é•¿
-Public gSlots As Long             ' variable æ¨¡å¼æ§½ä½æ•°
+Public gKerf As Long              ' ¾â·ì mm
+Public gRemnant As Long           ' ÓàÁÏãĞÖµ mm
+Public gStockList As String       ' fixed Ä£Ê½À´ÁÏ³¤¶È£¬¿Õ¸ñ·Ö¸ô£¬Èç "6000 4800"
+Public gMinLen As Long            ' variable Ä£Ê½×îĞ¡³¤
+Public gMaxLen As Long            ' variable Ä£Ê½×î´ó³¤
+Public gStepLen As Long           ' variable Ä£Ê½²½³¤
+Public gSlots As Long             ' variable Ä£Ê½²ÛÎ»Êı
 
 ' ---------------------------------------------------------------------------
-' è¿è¡ŒçŠ¶æ€
+' ÔËĞĞ×´Ì¬
 ' ---------------------------------------------------------------------------
 
-Public gPid As Long               ' å½“å‰å­è¿›ç¨‹ PIDï¼Œ0 = ç©ºé—²
-Public gFinished As Boolean       ' æ”¶åˆ° @DONE
-Public gDoneStatus As String      ' @DONE çš„ status åŸæ–‡ï¼šok | stopped | error
-Public gDoneMessage As String     ' @DONE é™„å¸¦ messageï¼ˆstatus=error æ—¶ï¼‰
-Public gResultJson As String      ' æ±‚è§£ç»“æœ JSON åŸæ–‡ï¼ˆè¯»å– --out æ–‡ä»¶æ‰€å¾—ï¼‰
-Public gProgReadPos As Long       ' è¿›åº¦æ–‡ä»¶å·²æ¶ˆè´¹åˆ°çš„å­—ç¬¦åç§»
-Public gWarnings As Collection    ' @WARN æ”¶é›†çš„å‘Šè­¦ï¼ˆè£¸æ–‡æœ¬ï¼‰
-Public gOutJsonPath As String     ' è®°å½• --out è·¯å¾„ï¼Œ@DONE ok åè¯»å–
+Public gPid As Long               ' µ±Ç°×Ó½ø³Ì PID£¬0 = ¿ÕÏĞ
+Public gFinished As Boolean       ' ÊÕµ½ @DONE
+Public gDoneStatus As String      ' @DONE µÄ status Ô­ÎÄ£ºok | stopped | error
+Public gDoneMessage As String     ' @DONE ¸½´ø message£¨status=error Ê±£©
+Public gResultJson As String      ' Çó½â½á¹û JSON Ô­ÎÄ£¨¶ÁÈ¡ --out ÎÄ¼şËùµÃ£©
+Public gProgReadPos As Long       ' ½ø¶ÈÎÄ¼şÒÑÏû·Ñµ½µÄ×Ö·ûÆ«ÒÆ
+Public gWarnings As Collection    ' @WARN ÊÕ¼¯µÄ¸æ¾¯£¨ÂãÎÄ±¾£©
+Public gOutJsonPath As String     ' ¼ÇÂ¼ --out Â·¾¶£¬@DONE ok ºó¶ÁÈ¡
+
+' ×îĞÂ½ø¶È¿ìÕÕ£¨@PROGRESS ½âÎö½á¹û£¬¹©Ãæ°å½ø¶ÈÌõ¶ÁÈ¡£»WaitStep µ¥²½ÂÖÑ¯ÓÃ£©
+Public gProgGroup As Long         ' µ±Ç°×éĞòºÅ£¨1 Æğ£©
+Public gProgGroupTotal As Long    ' ×Ü×éÊı
+Public gProgDone As Long          ' ÒÑÍê³Éµü´úµ¥Ôª
+Public gProgTotal As Long         ' Ô¤¼ÆËã×Üµü´úµ¥Ôª£¨¶ÔÓ¦Ô­³ÌĞò gvar_00476C28£©
+Public gProgPercent As Double     ' 0-100
+Public gProgValid As Boolean      ' ÊÇ·ñÒÑÊÕµ½¹ı @PROGRESS
 
 ' ---------------------------------------------------------------------------
-' RunOptimizeï¼šå¯åŠ¨æ±‚è§£ exe
-' è¿”å› True = è¿›ç¨‹åˆ›å»ºæˆåŠŸï¼ˆä¸ä»£è¡¨æ±‚è§£æˆåŠŸï¼Œç»“æœçœ‹ WaitFinishï¼‰
+' RunOptimize£ºÆô¶¯Çó½â exe
+' ·µ»Ø True = ½ø³Ì´´½¨³É¹¦£¨²»´ú±íÇó½â³É¹¦£¬½á¹û¿´ WaitFinish£©
 ' ---------------------------------------------------------------------------
 Public Function RunOptimize(ByVal inputPath As String, _
                             ByVal outJsonPath As String, _
@@ -64,29 +72,35 @@ Public Function RunOptimize(ByVal inputPath As String, _
 
     RunOptimize = False
 
-    ' å‰ç½®æ ¡éªŒï¼šexe å¿…é¡»å­˜åœ¨
+    ' Ç°ÖÃĞ£Ñé£ºexe ±ØĞë´æÔÚ
     If Not modConfig.FileExists(modConfig.EXE_PATH()) Then
-        MsgBox "æ‰¾ä¸åˆ°æ±‚è§£ç¨‹åºï¼š" & vbCrLf & modConfig.EXE_PATH() & vbCrLf & vbCrLf & _
-               "è¯·å°†ã€Œ" & modConfig.EXE_FILE_NAME & "ã€æ”¾åˆ°æœ¬å·¥ä½œç°¿åŒç›®å½•åé‡è¯•ã€‚", _
+        MsgBox "ÕÒ²»µ½Çó½â³ÌĞò£º" & vbCrLf & modConfig.EXE_PATH() & vbCrLf & vbCrLf & _
+               "Çë½«¡¸" & modConfig.EXE_FILE_NAME & "¡¹·Åµ½±¾¹¤×÷²¾Í¬Ä¿Â¼ºóÖØÊÔ¡£", _
                vbExclamation, modConfig.APP_TITLE
         Exit Function
     End If
 
-    ' æ¸…ç†ä¸Šä¸€è½®é—ç•™çš„è¿›åº¦/ç»“æœæ–‡ä»¶
+    ' ÇåÀíÉÏÒ»ÂÖÒÅÁôµÄ½ø¶È/½á¹ûÎÄ¼ş
     modConfig.KillFileIfExists outJsonPath
     modConfig.KillFileIfExists progressPath
 
-    ' é‡ç½®è¿è¡ŒçŠ¶æ€
+    ' ÖØÖÃÔËĞĞ×´Ì¬
     gPid = 0
     gFinished = False
     gDoneStatus = ""
     gDoneMessage = ""
     gResultJson = ""
     gProgReadPos = 0
+    gProgGroup = 0
+    gProgGroupTotal = 0
+    gProgDone = 0
+    gProgTotal = 0
+    gProgPercent = 0
+    gProgValid = False
     gOutJsonPath = outJsonPath
     Set gWarnings = New Collection
 
-    ' ç»„è£…å‘½ä»¤è¡Œï¼ˆÂ§3.1 CLI å¥‘çº¦ï¼šæ–‡ä»¶è¿› / JSON å‡º + è¾¹è½¦è¿›åº¦æ–‡ä»¶ï¼‰
+    ' ×é×°ÃüÁîĞĞ£¨¡ì3.1 CLI ÆõÔ¼£ºÎÄ¼ş½ø / JSON ³ö + ±ß³µ½ø¶ÈÎÄ¼ş£©
     cmd = """" & modConfig.EXE_PATH() & """ """ & inputPath & """"
     cmd = cmd & " --mode " & gMode
     cmd = cmd & " --kerf " & CStr(gKerf)
@@ -99,11 +113,11 @@ Public Function RunOptimize(ByVal inputPath As String, _
         cmd = cmd & " --step " & CStr(gStepLen)
         cmd = cmd & " --slots " & CStr(gSlots)
     End If
-    ' spec æ¨¡å¼æ— é™„åŠ å‚æ•°ï¼ˆè§„æ ¼éšè¾“å…¥ xlsx çš„è§„æ ¼åº“ sheet èµ°ï¼‰
+    ' spec Ä£Ê½ÎŞ¸½¼Ó²ÎÊı£¨¹æ¸ñËæÊäÈë xlsx µÄ¹æ¸ñ¿â sheet ×ß£©
     cmd = cmd & " --out """ & outJsonPath & """"
     cmd = cmd & " --progress-file """ & progressPath & """"
 
-    ' WMI å¯åŠ¨å­è¿›ç¨‹ï¼ˆç¬¬ 4 å‚æ•°å›å¡« PIDï¼›å… Declareï¼Œ64 ä½å®‰å…¨ï¼‰
+    ' WMI Æô¶¯×Ó½ø³Ì£¨µÚ 4 ²ÎÊı»ØÌî PID£»Ãâ Declare£¬64 Î»°²È«£©
     On Error GoTo startFail
     Set wmi = GetObject("winmgmts:\\.\root\cimv2")
     Set procDef = wmi.Get("Win32_Process")
@@ -111,29 +125,29 @@ Public Function RunOptimize(ByVal inputPath As String, _
     On Error GoTo 0
 
     If ret <> 0 Or gPid = 0 Then
-        MsgBox "å¯åŠ¨æ±‚è§£ç¨‹åºå¤±è´¥ï¼ˆWMI è¿”å›ç  " & CStr(ret) & "ï¼‰ã€‚" & vbCrLf & _
-               "å‘½ä»¤è¡Œï¼š" & vbCrLf & cmd, vbExclamation, modConfig.APP_TITLE
+        MsgBox "Æô¶¯Çó½â³ÌĞòÊ§°Ü£¨WMI ·µ»ØÂë " & CStr(ret) & "£©¡£" & vbCrLf & _
+               "ÃüÁîĞĞ£º" & vbCrLf & cmd, vbExclamation, modConfig.APP_TITLE
         gPid = 0
         Exit Function
     End If
 
-    Application.StatusBar = APP_TITLE & "ï¼šå·²å¯åŠ¨æ±‚è§£è¿›ç¨‹ï¼ˆPID " & CStr(gPid) & "ï¼‰â€¦"
+    Application.StatusBar = APP_TITLE & "£ºÒÑÆô¶¯Çó½â½ø³Ì£¨PID " & CStr(gPid) & "£©¡­"
     RunOptimize = True
     Exit Function
 
 startFail:
     Dim startErr As String
-    startErr = Err.Description          ' å…ˆå–æè¿°ï¼šOn Error è¯­å¥ä¼šé‡ç½® Err
+    startErr = Err.Description          ' ÏÈÈ¡ÃèÊö£ºOn Error Óï¾ä»áÖØÖÃ Err
     On Error GoTo 0
     gPid = 0
-    MsgBox "å¯åŠ¨æ±‚è§£ç¨‹åºæ—¶å‡ºé”™ï¼š" & vbCrLf & startErr & vbCrLf & vbCrLf & _
-           "è¯·ç¡®è®¤æœ¬æœº Windows ç¯å¢ƒå¯è¿è¡Œ " & modConfig.EXE_FILE_NAME, _
+    MsgBox "Æô¶¯Çó½â³ÌĞòÊ±³ö´í£º" & vbCrLf & startErr & vbCrLf & vbCrLf & _
+           "ÇëÈ·ÈÏ±¾»ú Windows »·¾³¿ÉÔËĞĞ " & modConfig.EXE_FILE_NAME, _
            vbExclamation, modConfig.APP_TITLE
 End Function
 
 ' ---------------------------------------------------------------------------
-' PollAndPumpï¼šè¯»è¿›åº¦æ–‡ä»¶è‡ªä¸Šæ¬¡åç§»åˆ° EOFï¼Œé€è¡Œè§£æåè®®è¡Œå¹¶åˆ·æ–°æ˜¾ç¤ºã€‚
-' ç”± WaitFinish å¾ªç¯è°ƒç”¨ï¼ˆDoEvents + Sleep ç­‰ä»· ProcessMessagesï¼‰ã€‚
+' PollAndPump£º¶Á½ø¶ÈÎÄ¼ş×ÔÉÏ´ÎÆ«ÒÆµ½ EOF£¬ÖğĞĞ½âÎöĞ­ÒéĞĞ²¢Ë¢ĞÂÏÔÊ¾¡£
+' ÓÉ WaitFinish Ñ­»·µ÷ÓÃ£¨DoEvents + Sleep µÈ¼Û ProcessMessages£©¡£
 ' ---------------------------------------------------------------------------
 Public Sub PollAndPump()
     Dim text As String
@@ -147,16 +161,16 @@ Public Sub PollAndPump()
 
     If gProgReadPos < 0 Then gProgReadPos = 0
 
-    ' æ¯æ¬¡å…¨é‡è¯»ï¼ˆè¿›åº¦æ–‡ä»¶å¾ˆå°ï¼‰ï¼ŒæŒ‰å­—ç¬¦åç§»å–æœªæ¶ˆè´¹çš„å°¾éƒ¨ï¼›
-    ' æ–‡ä»¶æ­£è¢«å†™å…¥æ—¶ ADODB å¯èƒ½ç¬æ—¶å¤±è´¥ï¼Œé™é»˜è·³è¿‡ç­‰ä¸‹ä¸€æ¬¡è½®è¯¢ã€‚
+    ' Ã¿´ÎÈ«Á¿¶Á£¨½ø¶ÈÎÄ¼şºÜĞ¡£©£¬°´×Ö·ûÆ«ÒÆÈ¡Î´Ïû·ÑµÄÎ²²¿£»
+    ' ÎÄ¼şÕı±»Ğ´ÈëÊ± ADODB ¿ÉÄÜË²Ê±Ê§°Ü£¬¾²Ä¬Ìø¹ıµÈÏÂÒ»´ÎÂÖÑ¯¡£
     text = ReadUtf8Text(modConfig.TempProgressPath())
     If Len(text) <= gProgReadPos Then Exit Sub
     tail = Mid$(text, gProgReadPos + 1)
 
-    ' åªæ¶ˆè´¹åˆ°æœ€åä¸€ä¸ªå®Œæ•´æ¢è¡Œä¸ºæ­¢ï¼ˆé˜²åŠè¡Œåè®®è¡Œè¢«æå‰è§£æï¼‰
+    ' Ö»Ïû·Ñµ½×îºóÒ»¸öÍêÕû»»ĞĞÎªÖ¹£¨·À°ëĞĞĞ­ÒéĞĞ±»ÌáÇ°½âÎö£©
     Dim lastLf As Long
     lastLf = InStrRev(tail, vbLf)
-    If lastLf = 0 Then Exit Sub          ' æ²¡æœ‰å®Œæ•´è¡Œï¼Œç­‰ä¸‹ä¸€è½®
+    If lastLf = 0 Then Exit Sub          ' Ã»ÓĞÍêÕûĞĞ£¬µÈÏÂÒ»ÂÖ
     gProgReadPos = gProgReadPos + lastLf
     tail = Left$(tail, lastLf - 1)
 
@@ -175,44 +189,53 @@ Public Sub PollAndPump()
             End If
             Select Case mark
                 Case "@META"
-                    ' é¦–è¡Œå…ƒä¿¡æ¯ï¼Œæš‚ä»…è®°å½•è¿›åº¦èµ·ç‚¹
-                    Application.StatusBar = APP_TITLE & "ï¼šå¼€å§‹è®¡ç®—â€¦"
+                    ' Ê×ĞĞÔªĞÅÏ¢£¬Ôİ½ö¼ÇÂ¼½ø¶ÈÆğµã
+                    Application.StatusBar = APP_TITLE & "£º¿ªÊ¼¼ÆËã¡­"
                 Case "@PROGRESS"
                     ShowProgress payload
                 Case "@WARN"
-                    ' @WARN åä¸ºè£¸å­—ç¬¦ä¸²ï¼ˆÂ§3.2ï¼‰
+                    ' @WARN ºóÎªÂã×Ö·û´®£¨¡ì3.2£©
                     If Not gWarnings Is Nothing Then gWarnings.Add payload
                 Case "@GROUP"
-                    ' ç»„ç»“æŸæ ‡è®°ï¼šè§£æ name/status æç¤ºï¼ˆè§£æå¤±è´¥é™é»˜ï¼‰
+                    ' ×é½áÊø±ê¼Ç£º½âÎö name/status ÌáÊ¾£¨½âÎöÊ§°Ü¾²Ä¬£©
                     ShowGroupDone payload
                 Case "@EARLY_STOP"
-                    Application.StatusBar = APP_TITLE & "ï¼šé›¶æµªè´¹æ—©åœï¼Œæå‰æ”¶å·¥â€¦"
+                    Application.StatusBar = APP_TITLE & "£ºÁãÀË·ÑÔçÍ££¬ÌáÇ°ÊÕ¹¤¡­"
                 Case "@DONE"
                     gFinished = True
                     gDoneStatus = ""
                     gDoneMessage = ""
                     ParseDone payload
                 Case "@RESULT"
-                    ' å®Œæ•´ JSON ç”± --out æ–‡ä»¶è¯»å–ï¼ˆæœ¬è¡Œä¸åœ¨æ­¤æ¶ˆè´¹ï¼‰
+                    ' ÍêÕû JSON ÓÉ --out ÎÄ¼ş¶ÁÈ¡£¨±¾ĞĞ²»ÔÚ´ËÏû·Ñ£©
                 Case Else
-                    ' æœªçŸ¥åè®®è¡Œï¼šå¿½ç•¥ï¼ˆå‘å‰å…¼å®¹ï¼‰
+                    ' Î´ÖªĞ­ÒéĞĞ£ººöÂÔ£¨ÏòÇ°¼æÈİ£©
             End Select
         End If
     Next i
 End Sub
 
-' è§£æ @PROGRESS {"group":2,"group_total":7,"done":12,"total":48,"percent":25.0}
+' ½âÎö @PROGRESS {"group":2,"group_total":7,"done":12,"total":48,"percent":25.0}
 Private Sub ShowProgress(ByVal payload As String)
     Dim obj As Object
     On Error Resume Next
     Set obj = JsonConverter.ParseJson(payload)
     On Error GoTo 0
     If obj Is Nothing Then Exit Sub
-    Application.StatusBar = APP_TITLE & "ï¼šç¬¬ " & CStr(obj("group")) & "/" & _
-        CStr(obj("group_total")) & " ç»„ï¼Œè¿›åº¦ " & CStr(Format$(obj("percent"), "0.0")) & "%"
+    ' Ğ´½ø¶È¿ìÕÕ£¨Ãæ°å½ø¶ÈÌõÊı¾İÔ´£»×Ö¶ÎÈ±Ê§¾²Ä¬Ìø¹ı£©
+    On Error Resume Next
+    gProgGroup = CLng(obj("group"))
+    gProgGroupTotal = CLng(obj("group_total"))
+    gProgDone = CLng(obj("done"))
+    gProgTotal = CLng(obj("total"))
+    gProgPercent = CDbl(obj("percent"))
+    gProgValid = True
+    On Error GoTo 0
+    Application.StatusBar = APP_TITLE & "£ºµÚ " & CStr(gProgGroup) & "/" & _
+        CStr(gProgGroupTotal) & " ×é£¬½ø¶È " & CStr(Format$(gProgPercent, "0.0")) & "%"
 End Sub
 
-' è§£æ @GROUP {"index":2,"name":"ç«‹æŸ±","status":"ok"}
+' ½âÎö @GROUP {"index":2,"name":"Á¢Öù","status":"ok"}
 Private Sub ShowGroupDone(ByVal payload As String)
     Dim obj As Object
     On Error Resume Next
@@ -220,11 +243,11 @@ Private Sub ShowGroupDone(ByVal payload As String)
     On Error GoTo 0
     If obj Is Nothing Then Exit Sub
     If obj("status") = "fail" Then
-        Application.StatusBar = APP_TITLE & "ï¼šç»„ã€Œ" & CStr(obj("name")) & "ã€æ±‚è§£å¤±è´¥"
+        Application.StatusBar = APP_TITLE & "£º×é¡¸" & CStr(obj("name")) & "¡¹Çó½âÊ§°Ü"
     End If
 End Sub
 
-' è§£æ @DONE {"status":"ok","message":"..."}
+' ½âÎö @DONE {"status":"ok","message":"..."}
 Private Sub ParseDone(ByVal payload As String)
     Dim obj As Object
     On Error Resume Next
@@ -234,13 +257,13 @@ Private Sub ParseDone(ByVal payload As String)
         gDoneStatus = CStr(obj("status"))
         If Not IsNull(obj("message")) Then gDoneMessage = CStr(obj("message"))
     Else
-        ' æ— æ³•è§£æçš„ @DONEï¼šä¿å®ˆè§†ä¸º errorï¼Œé¿å…æŠŠåŠæˆå“å½“æˆåŠŸå†™å›
+        ' ÎŞ·¨½âÎöµÄ @DONE£º±£ÊØÊÓÎª error£¬±ÜÃâ°Ñ°ë³ÉÆ·µ±³É¹¦Ğ´»Ø
         gDoneStatus = "error"
-        gDoneMessage = "@DONE è¡Œæ— æ³•è§£æ: " & payload
+        gDoneMessage = "@DONE ĞĞÎŞ·¨½âÎö: " & payload
     End If
 End Sub
 
-' è¿›ç¨‹æ˜¯å¦å­˜æ´»ï¼ˆWMI æŸ¥è¯¢ï¼Œæ—  API å£°æ˜ï¼‰
+' ½ø³ÌÊÇ·ñ´æ»î£¨WMI ²éÑ¯£¬ÎŞ API ÉùÃ÷£©
 Public Function ProcessAlive(ByVal pid As Long) As Boolean
     Dim wmi As Object
     Dim procs As Object
@@ -255,64 +278,79 @@ fail:
 End Function
 
 ' ---------------------------------------------------------------------------
-' WaitFinishï¼šè½®è¯¢ç›´åˆ° @DONE / è¿›ç¨‹æ¶ˆå¤± / è¶…æ—¶ã€‚
-' è¿”å›ï¼š0 = æˆåŠŸï¼ˆ@DONE okï¼Œç»“æœåœ¨ gResultJsonï¼‰
-'       1 = å·²å–æ¶ˆï¼ˆè¿›ç¨‹æ¶ˆå¤±ä¸”æ—  @DONEï¼Œæˆ– @DONE stoppedï¼‰
-'       2 = é”™è¯¯ï¼ˆ@DONE errorï¼‰
-'       3 = è¶…æ—¶ï¼ˆè¿›ç¨‹ä»åœ¨è·‘ï¼‰
+' WaitStep£ºµ¥²½ÂÖÑ¯£¨Ãæ°å´°ÌåÇı¶¯½ø¶ÈÌõÓÃ£©¡£
+' ·µ»Ø£º-1 = ÈÔÔÚÔËĞĞ£¨µ÷ÓÃ·½Ë¢Íê½çÃæºó¼ÌĞøµ÷£©
+'       0/1/2 = ÖÕÌ¬£¨Í¬ WaitFinish£º³É¹¦/ÒÑÈ¡Ïû/´íÎó£©
+' ÄÚ²¿º¬ DoEvents + Sleep(POLL_MS)£¬µÈ¼ÛÔ­³ÌĞò ProcessMessages ½Ú×à¡£
+' ---------------------------------------------------------------------------
+Public Function WaitStep() As Long
+    DoEvents
+    PollAndPump
+
+    If gFinished Then
+        Select Case gDoneStatus
+            Case "ok":      WaitStep = 0
+            Case "stopped": WaitStep = 1
+            Case Else:      WaitStep = 2
+        End Select
+        Exit Function
+    End If
+
+    If Not ProcessAlive(gPid) Then
+        ' ½ø³ÌÒÑÍË³ö£º×îºóÔÙ³éÒ»´ÎÎ²°Í£¨¿ÉÄÜ¸ÕĞ´Íê @DONE£©
+        DoEvents
+        PollAndPump
+        If gFinished Then
+            Select Case gDoneStatus
+                Case "ok":      WaitStep = 0
+                Case "stopped": WaitStep = 1
+                Case Else:      WaitStep = 2
+            End Select
+        Else
+            ' ÎŞ @DONE ¼´ÅĞ¶¨"ÒÑÈ¡Ïû"¡ª¡ªÔ­³ÌĞòÍ£Ö¹¼´Æú£¬²»Ğ´»Ø
+            WaitStep = 1
+        End If
+        gPid = 0
+        Exit Function
+    End If
+
+    apiSleep modConfig.POLL_MS
+    WaitStep = -1
+End Function
+
+' ---------------------------------------------------------------------------
+' WaitFinish£ºÂÖÑ¯Ö±µ½ @DONE / ½ø³ÌÏûÊ§ / ³¬Ê±£¨WaitStep µÄÕû¶Î·â×°£©¡£
+' ·µ»Ø£º0 = ³É¹¦£¨@DONE ok£¬½á¹ûÔÚ gResultJson£©
+'       1 = ÒÑÈ¡Ïû£¨½ø³ÌÏûÊ§ÇÒÎŞ @DONE£¬»ò @DONE stopped£©
+'       2 = ´íÎó£¨@DONE error£©
+'       3 = ³¬Ê±£¨½ø³ÌÈÔÔÚÅÜ£©
 ' ---------------------------------------------------------------------------
 Public Function WaitFinish(ByVal timeoutSec As Long) As Long
     Dim t0 As Single
     Dim elapsed As Single
+    Dim rc As Long
 
     t0 = Timer
     Do
-        DoEvents
-        PollAndPump
-
-        If gFinished Then
-            Select Case gDoneStatus
-                Case "ok":      WaitFinish = 0
-                Case "stopped": WaitFinish = 1
-                Case Else:      WaitFinish = 2
-            End Select
+        rc = WaitStep()
+        If rc >= 0 Then
+            WaitFinish = rc
             Exit Function
         End If
-
-        If Not ProcessAlive(gPid) Then
-            ' è¿›ç¨‹å·²é€€å‡ºï¼šæœ€åå†æŠ½ä¸€æ¬¡å°¾å·´ï¼ˆå¯èƒ½åˆšå†™å®Œ @DONEï¼‰
-            DoEvents
-            PollAndPump
-            If gFinished Then
-                Select Case gDoneStatus
-                    Case "ok":      WaitFinish = 0
-                    Case "stopped": WaitFinish = 1
-                    Case Else:      WaitFinish = 2
-                End Select
-            Else
-                ' æ—  @DONE å³åˆ¤å®š"å·²å–æ¶ˆ"â€”â€”åŸç¨‹åºåœæ­¢å³å¼ƒï¼Œä¸å†™å›
-                WaitFinish = 1
-            End If
-            gPid = 0
-            Exit Function
-        End If
-
-        ' Timer è·¨åˆå¤œå¤„ç†
+        ' Timer ¿çÎçÒ¹´¦Àí
         elapsed = Timer - t0
         If elapsed < 0 Then elapsed = elapsed + 86400!
         If elapsed > CSng(timeoutSec) Then
             WaitFinish = 3
             Exit Function
         End If
-
-        apiSleep modConfig.POLL_MS
     Loop
 End Function
 
 ' ---------------------------------------------------------------------------
-' StopOptimizeï¼šåœæ­¢æŒ‰é’®ã€‚å¿ å® @0x471F34 ä¸€å¥ç½®ä½å³è¿”å›çš„é£æ ¼â€”â€”
-' taskkill å¼ºæ€å­è¿›ç¨‹ï¼ˆæ•´æ£µæšä¸¾æ ‘ç¬æ—¶é€€å‡ºï¼ŒÂ§1.1 ä¸‰å±‚æ”¶å£ï¼‰ï¼Œ
-' è½®è¯¢å¾ªç¯éšåå‘ç°è¿›ç¨‹æ¶ˆå¤±ä¸”æ—  @DONE â†’ æç¤º"å·²å–æ¶ˆ"ï¼Œä¸å†™å›ã€‚
+' StopOptimize£ºÍ£Ö¹°´Å¥¡£ÖÒÊµ @0x471F34 Ò»¾äÖÃÎ»¼´·µ»ØµÄ·ç¸ñ¡ª¡ª
+' taskkill Ç¿É±×Ó½ø³Ì£¨Õû¿ÃÃ¶¾ÙÊ÷Ë²Ê±ÍË³ö£¬¡ì1.1 Èı²ãÊÕ¿Ú£©£¬
+' ÂÖÑ¯Ñ­»·Ëæºó·¢ÏÖ½ø³ÌÏûÊ§ÇÒÎŞ @DONE ¡ú ÌáÊ¾"ÒÑÈ¡Ïû"£¬²»Ğ´»Ø¡£
 ' ---------------------------------------------------------------------------
 Public Sub StopOptimize()
     If gPid > 0 Then
@@ -324,21 +362,21 @@ Public Sub StopOptimize()
 End Sub
 
 ' ---------------------------------------------------------------------------
-' è¯»å– --out çš„ JSON ç»“æœæ–‡ä»¶ï¼ˆUTF-8ï¼‰ã€‚@DONE ok ä¹‹åè°ƒç”¨ã€‚
+' ¶ÁÈ¡ --out µÄ JSON ½á¹ûÎÄ¼ş£¨UTF-8£©¡£@DONE ok Ö®ºóµ÷ÓÃ¡£
 ' ---------------------------------------------------------------------------
 Public Function LoadResultJson() As Boolean
     gResultJson = ReadUtf8Text(gOutJsonPath)
     LoadResultJson = (Len(gResultJson) > 0)
 End Function
 
-' æ¢å¤çŠ¶æ€æ 
+' »Ö¸´×´Ì¬À¸
 Public Sub ClearStatusBar()
     Application.StatusBar = False
 End Sub
 
 ' ---------------------------------------------------------------------------
-' ADODB.Stream è¯»å– UTF-8 æ–‡æœ¬ï¼ˆä¸ä¾èµ–å¼•ç”¨ï¼Œæ™šç»‘å®šï¼‰
-' å¤±è´¥è¿”å› ""ï¼ˆè½®è¯¢æœŸé—´æ–‡ä»¶æ­£è¢«å†™å±æ­£å¸¸ç°è±¡ï¼‰
+' ADODB.Stream ¶ÁÈ¡ UTF-8 ÎÄ±¾£¨²»ÒÀÀµÒıÓÃ£¬Íí°ó¶¨£©
+' Ê§°Ü·µ»Ø ""£¨ÂÖÑ¯ÆÚ¼äÎÄ¼şÕı±»Ğ´ÊôÕı³£ÏÖÏó£©
 ' ---------------------------------------------------------------------------
 Private Function ReadUtf8Text(ByVal path As String) As String
     Dim stm As Object
@@ -353,7 +391,7 @@ Private Function ReadUtf8Text(ByVal path As String) As String
     stm.Type = 2                     ' adTypeText
     stm.Charset = "utf-8"
     ReadUtf8Text = stm.ReadText()
-    ' å» UTF-8 BOMï¼ˆJsonConverter ä¸æ¥å— \uFEFF å‰ç¼€ï¼‰
+    ' È¥ UTF-8 BOM£¨JsonConverter ²»½ÓÊÜ \uFEFF Ç°×º£©
     If Left$(ReadUtf8Text, 1) = ChrW$(&HFEFF) Then
         ReadUtf8Text = Mid$(ReadUtf8Text, 2)
     End If
