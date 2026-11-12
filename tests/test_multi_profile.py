@@ -1,0 +1,200 @@
+# -*- coding: utf-8 -*-
+"""multi_profile 的回归测试：分组/角度/合并/多组一次运行，对齐 VBA 语义。"""
+import importlib.util
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from multi_profile import (ProfileRow, SolveConfig, expand_bars, format_multi_report,
+                           group_rows, read_input, solve_group, solve_multi)
+from cutting_stock import Piece
+
+REF_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                       "reference", "xlam_阳光房易画")
+
+
+def _rows(*tuples_):
+    return [ProfileRow(number=n, name=na, length=L, qty=q, angle=a, color=c)
+            for n, na, L, q, a, c in tuples_]
+
+
+class TestGrouping(unittest.TestCase):
+    def test_group_by_color_and_number_insertion_order(self):
+        """同编号不同颜色 → 两组；组序 = 首次出现顺序（VBA 字典插入序）。"""
+        rows = _rows(
+            ("A1", "边框", 3000, 2, "90/45", "白色"),
+            ("B1", "中梃", 2000, 1, "90/90", "灰色"),
+            ("A1", "边框", 1500, 3, "90/90", "白色"),   # 同组追加
+            ("A1", "边框", 4000, 1, "90/90", "灰色"),   # 同编号不同色 → 新组
+        )
+        groups = group_rows(rows)
+        self.assertEqual(list(groups.keys()), [("白色", "A1"), ("灰色", "B1"),
+                                               ("灰色", "A1")])
+        g0 = groups[("白色", "A1")]
+        self.assertEqual(g0.demand, {3000: 2, 1500: 3})
+        self.assertEqual(g0.name, "边框")
+
+    def test_same_length_different_angles_merge(self):
+        """同长度不同角度合并进同一长度桶；角度按行序入队（模块2:100-116）。"""
+        rows = _rows(
+            ("A1", "边框", 2556, 2, "90/45", "白"),
+            ("A1", "边框", 2556, 3, "90/90", "白"),
+            ("A1", "边框", 1300, 1, "45/45", "白"),
+        )
+        g = group_rows(rows)[("白", "A1")]
+        self.assertEqual(g.demand, {2556: 5, 1300: 1})
+        self.assertEqual(g.angles[2556], ["90/45", "90/45", "90/90", "90/90", "90/90"])
+        self.assertEqual(g.angles[1300], ["45/45"])
+
+
+class TestAngles(unittest.TestCase):
+    def test_angle_lifo_in_plan(self):
+        """角度后进先出：先放置的件取队尾角度（VBA 模块2:149）。"""
+        rows = _rows(("A1", "件", 3000, 2, "angA", "白"),
+                     ("A1", "件", 3000, 2, "angB", "白"))
+        g = group_rows(rows)[("白", "A1")]
+        self.assertEqual(g.demand, {3000: 4})
+        self.assertEqual(g.angles[3000], ["angA", "angA", "angB", "angB"])
+        cfg = SolveConfig(mode="fixed", stock_lengths=[6000], kerf=0)
+        gres = solve_group(g, cfg)
+        bars = expand_bars(gres, 0)
+        # 4 件 3000 → 2 根 6000，每根 2 件；每根先放队尾角度
+        # 第一根文本 3000[angB]×2、第二根 3000[angA]×2，文本不同 → 2 个方案
+        self.assertEqual([b.times for b in bars], [1, 1])
+        self.assertEqual(bars[0].text, "3000[angB]×2")
+        self.assertEqual(bars[1].text, "3000[angA]×2")
+
+    def test_no_angle_key_format(self):
+        """角度为空 → 键格式不带方括号。"""
+        rows = _rows(("A1", "件", 3000, 2, "", "白"))
+        g = group_rows(rows)[("白", "A1")]
+        gres = solve_group(g, SolveConfig(mode="fixed", stock_lengths=[6000],
+                                          max_bars=None, kerf=0))
+        bars = expand_bars(gres, 0)
+        self.assertEqual(bars[0].text, "3000×2")
+
+
+class TestSolveMulti(unittest.TestCase):
+    DEMO = _rows(
+        ("FQ-001-001", "边框", 5800, 4, "90/45", "白色"),
+        ("FQ-001-001", "边框", 4200, 6, "90/90", "白色"),
+        ("FQ-001-001", "边框", 2650, 8, "45/45", "白色"),
+        ("FQ-001-001", "边框", 1580, 10, "90/90", "白色"),
+        ("FQ-001-001", "边框", 920, 12, "90/90", "白色"),
+        ("YH-T8006A", "中梃", 2600, 9, "90/90", "灰色"),
+        ("YH-T8006A", "中梃", 1980, 7, "90/90", "灰色"),
+        ("GH-GT14801", "角柱", 5050, 2, "45/45", "白色"),
+        ("GH-GT14801", "角柱", 3300, 4, "45/45", "白色"),
+    )
+
+    def test_one_run_three_groups(self):
+        """一次运行输出 3 组结果（用户纠偏的核心需求）。"""
+        cfg = SolveConfig(mode="fixed", stock_lengths=[6950], kerf=0)
+        results = solve_multi(self.DEMO, cfg)
+        self.assertEqual(len(results), 3)
+        self.assertEqual([r.group.key for r in results],
+                         [("白色", "FQ-001-001"), ("灰色", "YH-T8006A"),
+                          ("白色", "GH-GT14801")])
+        for r in results:
+            self.assertIsNone(r.error)
+            self.assertTrue(r.bars)
+            # 需求精确覆盖
+            got = {}
+            for b in r.bars:
+                for (L, _a), n in b.keys.items():
+                    got[L] = got.get(L, 0) + n * b.times
+            self.assertEqual(got, dict(r.group.demand))
+
+    def test_failed_group_does_not_block_others(self):
+        """某组无解 → 该组报错，其余组照常出结果。"""
+        rows = self.DEMO + _rows(("BAD-01", "超长件", 9000, 1, "", "白"))
+        cfg = SolveConfig(mode="fixed", stock_lengths=[6950], kerf=0)
+        results = solve_multi(rows, cfg)
+        by_key = {r.group.key: r for r in results}
+        self.assertIsNotNone(by_key[("白", "BAD-01")].error)
+        self.assertIsNone(by_key[("白色", "FQ-001-001")].error)
+
+    def test_variable_mode_multi(self):
+        """可变长度模式下多组一次运行。"""
+        cfg = SolveConfig(mode="variable", kerf=5, min_len=4000,
+                          max_len=7000, step=500)
+        results = solve_multi(self.DEMO, cfg)
+        self.assertEqual(len(results), 3)
+        for r in results:
+            self.assertIsNone(r.error)
+            self.assertTrue(r.used_lengths)
+            self.assertGreater(r.utilization, 0.5)
+
+    def test_variable_single_type_group_reports_error(self):
+        """
+        可变模式 + 组内只有 1 种件型 → 内核无候选（忠实还原 Delphi：
+        槽位下界全部被顶到同一值 → 重复槽位被 @0046cda8 拒绝）。
+        编排层要求：该组报错，不影响其他组。
+        """
+        rows = self.DEMO + _rows(("SOLO-1", "单件型", 6790, 23, "", "白"))
+        cfg = SolveConfig(mode="variable", kerf=5, min_len=4000,
+                          max_len=7000, step=500)
+        results = solve_multi(rows, cfg)
+        solo = next(r for r in results if r.group.number == "SOLO-1")
+        self.assertIsNotNone(solo.error)
+        self.assertIsNone(next(r for r in results
+                               if r.group.number == "FQ-001-001").error)
+        # 汇总不把失败组计入利用率
+        text = format_multi_report(results, cfg)
+        self.assertIn("成功 3 / 失败", text)
+
+    def test_report_contains_all_groups(self):
+        cfg = SolveConfig(mode="fixed", stock_lengths=[6950], kerf=0)
+        text = format_multi_report(solve_multi(self.DEMO, cfg), cfg)
+        for token in ("边框", "中梃", "角柱", "FQ-001-001", "切割方案:", "汇总"):
+            self.assertIn(token, text)
+
+
+class TestVbaCrossCheck(unittest.TestCase):
+    """与 optimizer_port（VBA 逐行复刻）交叉核对分组语义。"""
+
+    def test_group_order_and_demand_match_vba_port(self):
+        spec = importlib.util.spec_from_file_location(
+            "optimizer_port", os.path.join(REF_DIR, "optimizer_port.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        vba_rows = [
+            ("FQ-001-001", "边框", 5800, 4, "90/45", "白色"),
+            ("FQ-001-001", "边框", 4200, 6, "90/90", "白色"),
+            ("YH-T8006A", "中梃", 2600, 9, "90/90", "灰色"),
+            ("YH-T8006A", "中梃", 2600, 2, "45/45", "灰色"),
+            ("GH-GT14801", "角柱", 5050, 2, "45/45", "白色"),
+        ]
+        vba_out = mod.optimize(vba_rows, verbose=False)
+        vba_order = [r["材料"] for r in vba_out]          # "颜色/编号"
+
+        ours = solve_multi(_rows(*vba_rows),
+                           SolveConfig(mode="fixed", stock_lengths=[6950], kerf=0))
+        our_order = ["%s/%s" % (r.group.color, r.group.number) for r in ours]
+        self.assertEqual(our_order, vba_order)
+        # 同长度不同角度合并：中梃 2600 的 9+2 = 11 件进同一长度桶（2600/90/90 与 2600/45/45）
+        zhong = next(r for r in ours if r.group.number == "YH-T8006A")
+        self.assertEqual(zhong.group.demand, {2600: 11})
+
+
+class TestInput(unittest.TestCase):
+    def test_read_csv(self):
+        import tempfile
+        csv_path = os.path.join(tempfile.gettempdir(), "_mp_test.csv")
+        with open(csv_path, "w", encoding="gbk", newline="") as fh:
+            fh.write("型材编号,型材名称,切割长度,型材数量,切割角度,型材颜色\n")
+            fh.write("A1,边框,3000,2,90/45,白色\n")
+            fh.write("A1,边框,2000.6,1,90/90,白色\n")     # 非整数长度 → 取整+告警
+        rows, warns = read_input(csv_path)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0].length, 3000)
+        self.assertEqual(rows[1].length, 2001)             # round(2000.6)
+        self.assertTrue(any("2000.6" in w for w in warns))
+        os.remove(csv_path)
+
+
+if __name__ == "__main__":
+    unittest.main()

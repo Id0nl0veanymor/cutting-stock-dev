@@ -1,0 +1,50 @@
+classDiagram
+    class StopFlag {
+        -int _v
+        +set() void
+        +reset() void
+        +stopped bool
+    }
+    class SolveProgress {
+        +precompute_fixed_total(pieces, stock) int
+        +precompute_variable_total(pieces, min, max, step, slots) int
+        +solve_fixed_stepwise(pieces, stock, maxbars, kerf, flag, on_progress, on_unit_done) Tuple
+        +solve_variable_stepwise(pieces, min, max, step, kerf, slots, flag) Tuple
+    }
+    class MultiProfile {
+        +run_pipeline(args) dict
+        +emit_protocol(payload) void
+        +read_input(path) Tuple
+        +solve_multi(rows, cfg, group_stock) List
+        +write_excel(results, cfg, path) void
+    }
+    class GroupResult {
+        +GroupResult group
+        +CaseResult res
+        +List bars
+        +str error
+        +total_bars int
+        +material_total int
+        +utilization float
+    }
+    class ModRunner_VBA {
+        +RunOptimize(input, out, prog) Boolean
+        +PollAndPump() void
+        +StopOptimize() void
+        +WaitFinish(timeout) Long
+    }
+    class ModData_VBA {
+        +ExportInput(tmpDir) String
+        +WriteBack(jsonText) String
+    }
+    class ModLayout_VBA {
+        +LayoutPlanSheet(ws) void
+        +LayoutPickupSheet(ws) void
+        +LayoutSummarySheet(ws) void
+    }
+    MultiProfile --> SolveProgress : uses
+    MultiProfile --> GroupResult : produces
+    SolveProgress --> StopFlag : checks each unit
+    ModRunner_VBA --> MultiProfile : spawns exe subprocess
+    ModData_VBA --> ModRunner_VBA : consumes RESULT JSON
+    ModData_VBA --> ModLayout_VBA : delegates layout

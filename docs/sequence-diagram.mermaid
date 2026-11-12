@@ -1,0 +1,34 @@
+sequenceDiagram
+    participant V as Excel VBA
+    participant R as modRunner
+    participant E as entry_exe.exe
+    participant M as multi_profile.run_pipeline
+    participant S as solve_progress.stepwise
+    participant K as cutting_stock frozen
+
+    V->>R: 一键优化按钮
+    R->>R: ExportInput 临时xlsx
+    R->>E: WMI Create(exe input --out r.json --progress-file p.txt)
+    E->>M: main()
+    M->>M: reset StopFlag
+    M->>S: solve_variable_stepwise
+    loop 每个元组
+        S->>K: solve_fixed(case_seen持久)
+        K-->>S: CaseResult
+        S->>S: flag.stopped? return user
+        S-->>E: on_progress
+        E-->>R: PROGRESS 行 stdout+file
+        R->>R: 轮询200ms DoEvents
+    end
+    alt 零浪费
+        S-->>E: EARLY_STOP zero_waste
+    end
+    M-->>E: GROUP/RESULT JSON
+    E-->>R: DONE ok 退出码0
+    R->>V: ParseJson WriteBack 三sheet
+    V->>V: Layout 米重VLOOKUP 总重
+    opt 停止按钮
+        V->>R: StopOptimize
+        R->>E: taskkill /PID /F
+        R-->>V: 已取消 不写回
+    end
