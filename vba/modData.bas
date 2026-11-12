@@ -263,7 +263,7 @@ Public Function ExportInput(ByVal tmpDir As String) As String
         arr = dataRows(r)
         Dim c As Long
         For c = 1 To 8
-            dstWs.Cells(r + 1, c).Value = arr(c)
+            dstWs.Cells(r + 1, c).Value = arr(c - 1)    ' Array() 为 0 起始数组，第 c 列取 arr(c-1)
         Next c
     Next r
 
