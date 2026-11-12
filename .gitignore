@@ -30,3 +30,4 @@ build/
 dist/
 *.spec
 bench/results/
+bench/切割优化V2010二创.exe
