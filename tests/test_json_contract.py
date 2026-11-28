@@ -159,10 +159,11 @@ class TestProtocolAndJsonContract(unittest.TestCase):
     def test_group_fields(self):
         ok = self.payload["groups"][0]
         self.assertEqual(set(ok), {"index", "name", "number", "color",
-                                   "spec", "stock_candidates", "demand",
+                                   "spec", "mode", "stock_candidates", "demand",
                                    "error", "used_lengths", "total_bars",
                                    "material_total", "demand_total",
                                    "utilization", "bars"})
+        self.assertEqual(ok["mode"], "spec")                   # 组实际模式（含行级覆盖）
         self.assertEqual(ok["spec"], "120x120 3.0")            # spec 模式必填
         self.assertEqual(ok["stock_candidates"], [6000, 4800])  # 降序
         self.assertEqual(ok["demand"], {"5800": 2, "920": 1})   # 字符串键

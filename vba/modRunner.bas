@@ -121,7 +121,10 @@ Public Function RunOptimize(ByVal inputPath As String, _
     On Error GoTo startFail
     Set wmi = GetObject("winmgmts:\\.\root\cimv2")
     Set procDef = wmi.Get("Win32_Process")
-    ret = procDef.Create(cmd, ThisWorkbook.Path, Null, gPid)
+    Dim workDir As String
+    workDir = TargetWb().Path
+    If Len(workDir) = 0 Then workDir = ThisWorkbook.Path
+    ret = procDef.Create(cmd, workDir, Null, gPid)
     On Error GoTo 0
 
     If ret <> 0 Or gPid = 0 Then
@@ -288,6 +291,7 @@ Public Function WaitStep() As Long
     PollAndPump
 
     If gFinished Then
+        gPid = 0
         Select Case gDoneStatus
             Case "ok":      WaitStep = 0
             Case "stopped": WaitStep = 1
@@ -355,7 +359,7 @@ End Function
 Public Sub StopOptimize()
     If gPid > 0 Then
         On Error Resume Next
-        Shell "taskkill /PID " & CStr(gPid) & " /F", vbHide
+        Shell "taskkill /PID " & CStr(gPid) & " /T /F", vbHide
         On Error GoTo 0
         gPid = 0
     End If

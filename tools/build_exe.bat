@@ -1,4 +1,5 @@
 @echo off
+chcp 936 >nul
 rem ============================================================
 rem PyInstaller build script (A channel T01, design doc 4.6)
 rem NOTE: this file MUST stay ANSI(GBK)-encoded for cmd.exe; do not resave as UTF-8.

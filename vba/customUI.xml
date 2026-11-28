@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="gbk" standalone="yes"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui">
+  <ribbon startFromScratch="false">
+    <tabs>
+      <tab id="tabCutOpt" label="切割优化">
+        <group id="grpProject" label="项目">
+          <button id="btnNewTemplate" label="新建模板" size="large"
+                  onAction="OnNewTemplate"
+                  screentip="新建型材汇总模板"
+                  supertip="新建并激活「型材汇总」，A-G 七列（G=可选「优化模式」）。旧表已录入数据时移动到队尾并按时间戳归档，归档表不参与优化。"/>
+        </group>
+        <group id="grpRun" label="型材优化">
+          <button id="btnOptimize" label="一键优化" size="large"
+                  onAction="OnOptimize"
+                  screentip="对当前工作簿执行优化"
+                  supertip="读取当前输入表 → 求解 exe → 写回「优化方案 / 提料单 / 汇总与告警」。"/>
+          <button id="btnStop" label="中断" size="large"
+                  onAction="OnStop"
+                  screentip="终止当前计算（停止即弃，不写回）"/>
+        </group>
+        <group id="grpAux" label="辅助">
+          <button id="btnConfigs" label="配置中心"
+                  onAction="OnConfigs"
+                  screentip="打开配置中心（参数 / 规格库 / 米重表）"
+                  supertip="面板内可改参数、增删规格与米重；「保存全局配置」写入全局配置表（%APPDATA% 与加载项目录双份同步），下次打开任何工作簿仍有效；工作簿同名表优先。"/>
+          <button id="btnResult" label="查看结果"
+                  onAction="OnShowResult"
+                  screentip="跳转到「优化方案」"/>
+          <button id="btnHelp" label="使用说明"
+                  onAction="OnShowHelp"
+                  screentip="查看输入表与输出表说明"/>
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

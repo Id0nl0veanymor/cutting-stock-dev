@@ -12,6 +12,7 @@ reference/
 
 # ===== 工作区/临时文件 =====
 .workbuddy/
+.screenshots/
 __pycache__/
 *.pyc
 *.pyo

@@ -29,7 +29,7 @@ import json
 import os
 import sys
 from collections import OrderedDict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Dict, List, Optional, Tuple, Union
 
 from cutting_stock import CaseResult, Piece, solve_fixed, solve_variable
@@ -44,7 +44,7 @@ from solve_progress import (STOP_FLAG, precompute_fixed_total,          # noqa: 
 
 @dataclass
 class ProfileRow:
-    """型材汇总的一行（对应 VBA 输入表 A-F 列）。"""
+    """型材汇总的一行（对应 VBA 输入表 A-G 列）。"""
 
     number: str          # 型材编号
     name: str            # 型材名称
@@ -54,6 +54,7 @@ class ProfileRow:
     color: str = ""      # 型材颜色（可空）
     spec: str = ""       # 型材规格（规格库外键，如 "120x120 3.0"）
     stock_override: str = ""   # 行级来料覆盖（逗号分隔，优先级最高）
+    mode_override: str = ""    # 行级优化模式覆盖（"" =跟随全局；spec/fixed/variable）
 
 
 @dataclass
@@ -108,7 +109,7 @@ def group_rows(rows: List[ProfileRow]) -> "OrderedDict[Tuple[str, str], ProfileG
 class SolveConfig:
     """全体组共用的求解参数（固定模式与可变模式二选一）。"""
 
-    mode: str = "variable"                 # "fixed" | "variable" | "spec"
+    mode: str = "spec"                     # "fixed" | "variable" | "spec"
     kerf: int = 5                          # 锯缝（件间 n−1 刀；45°/90° 统一参数）
     stock_lengths: Optional[List[int]] = None   # 固定模式：原料规格（≤4 种）
     max_bars: Optional[List[Optional[int]]] = None  # 固定模式：各规格根数上限
@@ -139,6 +140,7 @@ class GroupResult:
     bars: List[PlanBar] = field(default_factory=list)
     used_lengths: Tuple[int, ...] = ()
     error: Optional[str] = None
+    mode: str = ""         # 该组实际使用的求解模式（含行级覆盖，用户 2026-11-28）
 
     @property
     def total_bars(self) -> int:
@@ -220,17 +222,40 @@ def _key_text(key: Tuple[int, str], count: int) -> str:
     return "%d×%d" % (length, count)
 
 
+def _group_mode_map(rows: List[ProfileRow], cfg: SolveConfig,
+                    warns: Optional[List[str]] = None) -> "Dict[Tuple[str, str], str]":
+    """组 -> 实际求解模式：首条非空行级「优化模式」覆盖全局（用户 2026-11-28）。
+
+    无法识别的行级值告警并忽略（跟随全局）。"""
+    rows_by_key: "Dict[Tuple[str, str], List[ProfileRow]]" = {}
+    for r in rows:
+        rows_by_key.setdefault((r.color, r.number), []).append(r)
+    modes: "Dict[Tuple[str, str], str]" = {}
+    for key, grp_rows in rows_by_key.items():
+        raw = next((x.mode_override for x in grp_rows if x.mode_override), "")
+        m = norm_mode_override(raw)
+        if raw and not m and warns is not None:
+            warns.append("组 %s/%s 行级「优化模式」%r 无法识别，按全局模式 %s 处理"
+                         % (key[0], key[1], raw, cfg.mode))
+        modes[key] = m or cfg.mode
+    return modes
+
+
 def solve_multi(rows: List[ProfileRow], cfg: SolveConfig,
                 group_stock: "Optional[Dict[Tuple[str, str], List[int]]]" = None
                 ) -> List[GroupResult]:
     """一次运行处理全部型材：分组 → 逐组求解 → 角度展开。
 
-    spec 模式下 group_stock 提供 (颜色, 编号) -> 候选来料长度。
+    spec 模式下 group_stock 提供 (颜色, 编号) -> 候选来料长度；
+    行级「优化模式」可按组覆盖（覆盖为 spec 但无候选时按失败组报告）。
     """
+    modes = _group_mode_map(rows, cfg)
     out: List[GroupResult] = []
     for g in group_rows(rows).values():
-        gres = solve_group(g, cfg,
+        gcfg = replace(cfg, mode=modes.get(g.key, cfg.mode))
+        gres = solve_group(g, gcfg,
                            stock=group_stock.get(g.key) if group_stock else None)
+        gres.mode = gcfg.mode
         gres.bars = expand_bars(gres, cfg.kerf)
         out.append(gres)
     return out
@@ -256,6 +281,9 @@ def _waste_tag(waste: int, cfg: SolveConfig) -> str:
     return "（余料）" if waste >= cfg.remnant_threshold else "（废料）"
 
 
+_MODE_LABELS_ZH = {"spec": "规格选型", "fixed": "固定", "variable": "可变"}
+
+
 def format_multi_report(results: List[GroupResult], cfg: SolveConfig) -> str:
     out: List[str] = []
     if cfg.mode == "variable":
@@ -275,6 +303,9 @@ def format_multi_report(results: List[GroupResult], cfg: SolveConfig) -> str:
         out.append("【%d】%s  编号:%s  颜色:%s  件型 %d 种 / %d 件"
                    % (i, g.name, g.number or "-", g.color or "-",
                       len(g.demand), g.total_pieces))
+        if r.mode and r.mode != cfg.mode:
+            out.append("    行级优化模式: %s"
+                       % _MODE_LABELS_ZH.get(r.mode, r.mode))
         if r.error is not None:
             out.append("    求解失败: %s" % r.error)
             continue
@@ -309,7 +340,8 @@ def format_multi_report(results: List[GroupResult], cfg: SolveConfig) -> str:
                            "或调整最小/最大长与步长。")
             elif cfg.mode == "spec":
                 out.append("  常见原因：候选来料全断货或超 4 种上限——"
-                           "在规格库维护状态/精简规格，或用行级「来料规格」覆盖。")
+                           "在规格库维护状态/精简规格，或用行级「来料规格」覆盖；"
+                           "也可用行级「优化模式」列让该组单独按 固定/可变 求解。")
     return "\n".join(out)
 
 
@@ -326,7 +358,26 @@ _COL_ALIASES = {
     "angle": ("切割角度", "角度"),
     "color": ("型材颜色", "颜色"),
     "stock_override": ("来料规格", "来料覆盖", "选料覆盖"),
+    "mode_override": ("优化模式", "优化方式", "求解模式"),
 }
+
+# 行级「优化模式」取值归一化：空 = 跟随全局；中英文别名 → 内部值
+_MODE_OVERRIDE_ALIASES = {
+    "spec": "spec", "规格选型": "spec",
+    "fixed": "fixed", "固定": "fixed", "固定来料": "fixed",
+    "variable": "variable", "可变": "variable", "可变步长": "variable", "步长": "variable",
+}
+
+
+def norm_mode_override(v: object) -> str:
+    """行级模式覆盖值归一化；识别不了返回 ""（调用方负责告警）。"""
+    t = str(v or "").strip()
+    if not t:
+        return ""
+    key = t.lower()
+    if key in _MODE_OVERRIDE_ALIASES:
+        return _MODE_OVERRIDE_ALIASES[key]
+    return t if t in set(_MODE_OVERRIDE_ALIASES.values()) else ""
 
 
 def _map_header(header: List[str]) -> Optional[Dict[str, str]]:
@@ -413,7 +464,8 @@ def read_input(path: str) -> Tuple[List[ProfileRow], List[str]]:
                 angle=str(rec.get("angle", "") or "").strip(),
                 color=str(rec.get("color", "") or "").strip(),
                 spec=str(rec.get("spec", "") or "").strip(),
-                stock_override=str(rec.get("stock_override", "") or "").strip()))
+                stock_override=str(rec.get("stock_override", "") or "").strip(),
+                mode_override=str(rec.get("mode_override", "") or "").strip()))
         except (TypeError, ValueError) as exc:
             raise ValueError("第 %d 数据行无法解析: %r (%s)" % (i, rec, exc))
     if not rows:
@@ -614,7 +666,10 @@ def run_pipeline(args, emit=None) -> PipelineResult:
     group_stock: "Optional[Dict[Tuple[str, str], List[int]]]" = None
     resolve_errors: "Dict[Tuple[str, str], str]" = {}
     group_spec: "Dict[Tuple[str, str], str]" = {}
-    if args.mode == "spec":
+    group_modes = _group_mode_map(rows, cfg, warns)
+    spec_needed = cfg.mode == "spec" or any(
+        m == "spec" for m in group_modes.values())
+    if spec_needed:
         from spec_library import (load_spec_library, resolve_group_stock,
                                   persist_spec_library)
         lib_path = args.specs or (
@@ -666,15 +721,17 @@ def run_pipeline(args, emit=None) -> PipelineResult:
 
     def _solve_stock_of(g: ProfileGroup) -> List[int]:
         """该组实际送入内核的棒长列表（顺序与 solve_group 完全一致）。"""
-        if cfg.mode == "spec":
+        m = group_modes.get(g.key, cfg.mode)
+        if m == "spec":
             return list(group_stock.get(g.key) or [])
         return list(cfg.stock_lengths or [])
 
     def _candidates_of(g: ProfileGroup) -> List[int]:
         """JSON stock_candidates：解析出的候选来料（降序，§3.3）。"""
-        if cfg.mode == "spec":
+        m = group_modes.get(g.key, cfg.mode)
+        if m == "spec":
             return list(group_stock.get(g.key) or [])
-        if cfg.mode == "fixed":
+        if m == "fixed":
             return sorted((x for x in (cfg.stock_lengths or []) if x),
                           reverse=True)
         return []
@@ -684,7 +741,7 @@ def run_pipeline(args, emit=None) -> PipelineResult:
     unit_grand = 0
     for g in groups:
         pieces = _pieces_of(g)
-        if cfg.mode == "variable":
+        if group_modes.get(g.key, cfg.mode) == "variable":
             unit_grand += precompute_variable_total(
                 pieces, cfg.min_len, cfg.max_len, cfg.step, cfg.slots)
         else:
@@ -702,11 +759,12 @@ def run_pipeline(args, emit=None) -> PipelineResult:
         if STOP_FLAG.stopped:
             raise PipelineStopped()        # 组边界检查（@0x46EF8C/0x46EFB5）
         gres = GroupResult(group=g)
+        gres.mode = group_modes.get(g.key, cfg.mode)
         box = {"done": 0}
         candidates = _candidates_of(g)
-        if cfg.mode == "spec" and g.key in resolve_errors:
+        if gres.mode == "spec" and g.key in resolve_errors:
             gres.error = resolve_errors[g.key]
-        elif cfg.mode == "spec" and not candidates:
+        elif gres.mode == "spec" and not candidates:
             gres.error = "规格选型未得到候选来料"
         else:
             pieces = _pieces_of(g)
@@ -725,7 +783,7 @@ def run_pipeline(args, emit=None) -> PipelineResult:
 
             use_stock = _solve_stock_of(g)
             try:
-                if cfg.mode == "variable":
+                if gres.mode == "variable":
                     res, used, reason = solve_variable_stepwise(
                         pieces, cfg.min_len, cfg.max_len, cfg.step,
                         cfg.kerf, cfg.slots, flag=STOP_FLAG,
@@ -766,10 +824,11 @@ def run_pipeline(args, emit=None) -> PipelineResult:
     for i, gres in enumerate(results, 1):
         g = gres.group
         ok = gres.error is None
-        spec_str = group_spec.get(g.key, "") if cfg.mode == "spec" else ""
+        spec_str = group_spec.get(g.key, "") if gres.mode == "spec" else ""
         entry = {
             "index": i, "name": g.name, "number": g.number, "color": g.color,
             "spec": spec_str,
+            "mode": gres.mode,
             "stock_candidates": list(_candidates_of(g)),
             "demand": {str(L): n for L, n in g.demand.items()},
             "error": gres.error,
@@ -836,8 +895,8 @@ def _build_parser() -> argparse.ArgumentParser:
         description="多型材一次运行优化（分组语义对齐 VBA 插件，内核为逆向算法）")
     ap.add_argument("input", help="输入表 .xlsx / .csv（列: 型材编号 名称 [型材规格] 切割长度 数量 角度 颜色 [来料规格]）")
     ap.add_argument("--mode", choices=("fixed", "variable", "spec"),
-                    default="variable",
-                    help="spec=按型材规格库选料（断货剔除，新型材默认 6000）")
+                    default="spec",
+                    help="spec=按型材规格库选料（断货剔除，新型材默认 6000；默认）")
     ap.add_argument("--kerf", type=int, default=5,
                     help="锯缝 mm（件间 n−1 刀；45°/90° 统一参数，默认 5）")
     ap.add_argument("--specs", help="独立规格库文件 .xlsx/.csv（缺省读输入 xlsx 的「规格库」sheet）")

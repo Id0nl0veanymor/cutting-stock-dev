@@ -196,5 +196,85 @@ class TestInput(unittest.TestCase):
         os.remove(csv_path)
 
 
+class TestDefaults(unittest.TestCase):
+    def test_solve_config_default_mode_is_spec(self):
+        self.assertEqual(SolveConfig().mode, "spec")
+
+    def test_cli_default_mode_is_spec(self):
+        from multi_profile import _build_parser
+        args = _build_parser().parse_args(["dummy.xlsx"])
+        self.assertEqual(args.mode, "spec")
+
+
+class TestModeOverride(unittest.TestCase):
+    """行级「优化模式」覆盖（用户 2026-11-28）：组级覆盖全局模式。"""
+
+    def test_norm_mode_override_aliases(self):
+        from multi_profile import norm_mode_override
+        self.assertEqual(norm_mode_override(""), "")
+        self.assertEqual(norm_mode_override("规格选型"), "spec")
+        self.assertEqual(norm_mode_override("spec"), "spec")
+        self.assertEqual(norm_mode_override("固定"), "fixed")
+        self.assertEqual(norm_mode_override("可变"), "variable")
+        self.assertEqual(norm_mode_override("步长"), "variable")
+        self.assertEqual(norm_mode_override(" nonsense "), "")
+
+    def test_override_variable_wins_over_global_spec(self):
+        """全局 spec + 行级「可变」→ 该组按可变模式求解（不消费候选来料）。"""
+        rows = [ProfileRow(number="A1", name="件", length=5000, qty=2,
+                           angle="", color="白", mode_override="可变")]
+        cfg = SolveConfig(mode="spec", kerf=0, min_len=4000,
+                          max_len=7000, step=500)
+        results = solve_multi(rows, cfg, group_stock={("白", "A1"): []})
+        self.assertEqual(len(results), 1)
+        r = results[0]
+        self.assertIsNone(r.error)
+        self.assertEqual(r.mode, "variable")
+        self.assertEqual([b.bar_len for b in r.bars], [5000])
+
+    def test_no_override_follows_global_spec(self):
+        """无覆盖 → 跟随全局 spec，使用提供的候选来料。"""
+        rows = [ProfileRow(number="A1", name="件", length=5000, qty=2,
+                           angle="", color="白")]
+        cfg = SolveConfig(mode="spec", kerf=0, min_len=4000,
+                          max_len=7000, step=500)
+        results = solve_multi(rows, cfg, group_stock={("白", "A1"): [6000]})
+        self.assertIsNone(results[0].error)
+        self.assertEqual(results[0].mode, "spec")
+        self.assertEqual([b.bar_len for b in results[0].bars], [6000])
+
+    def test_override_fixed_wins_over_global_variable(self):
+        """全局 variable + 行级「固定」→ 该组按固定模式用全局来料长度。"""
+        rows = [ProfileRow(number="A1", name="件", length=5000, qty=2,
+                           angle="", color="白", mode_override="固定")]
+        cfg = SolveConfig(mode="variable", kerf=0, min_len=4000,
+                          max_len=7000, step=500, stock_lengths=[6000])
+        results = solve_multi(rows, cfg)
+        self.assertIsNone(results[0].error)
+        self.assertEqual(results[0].mode, "fixed")
+        self.assertEqual([b.bar_len for b in results[0].bars], [6000])
+
+    def test_invalid_override_warns_and_follows_global(self):
+        """无法识别的行级值 → 告警并跟随全局。"""
+        from multi_profile import _group_mode_map
+        rows = [ProfileRow(number="A1", name="件", length=5000, qty=2,
+                           angle="", color="白", mode_override="abc")]
+        cfg = SolveConfig(mode="spec", kerf=0)
+        warns: list = []
+        modes = _group_mode_map(rows, cfg, warns)
+        self.assertEqual(modes[("白", "A1")], "spec")
+        self.assertTrue(any("无法识别" in w for w in warns))
+
+    def test_report_shows_row_override(self):
+        """报告在该组头部标注行级优化模式。"""
+        rows = [ProfileRow(number="A1", name="件", length=5000, qty=2,
+                           angle="", color="白", mode_override="可变")]
+        cfg = SolveConfig(mode="spec", kerf=0, min_len=4000,
+                          max_len=7000, step=500)
+        results = solve_multi(rows, cfg, group_stock={("白", "A1"): []})
+        text = format_multi_report(results, cfg)
+        self.assertIn("行级优化模式: 可变", text)
+
+
 if __name__ == "__main__":
     unittest.main()

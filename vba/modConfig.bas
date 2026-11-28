@@ -77,6 +77,7 @@ Public Const COL_QTY As String = "型材数量"
 Public Const COL_ANGLE As String = "切割角度"
 Public Const COL_COLOR As String = "型材颜色"
 Public Const COL_STOCK_OVERRIDE As String = "来料规格"
+Public Const COL_MODE_OVERRIDE As String = "优化模式"
 
 ' 输入列读取别名（与 multi_profile._COL_ALIASES 保持一致，仅用于在
 ' 用户工作簿中定位列，写出临时表时一律用上方 C 契约规范名）
@@ -88,6 +89,7 @@ Public Const ALIAS_QTY As String = "型材数量|数量|根数"
 Public Const ALIAS_ANGLE As String = "切割角度|角度"
 Public Const ALIAS_COLOR As String = "型材颜色|颜色"
 Public Const ALIAS_STOCK As String = "来料规格|来料覆盖|选料覆盖"
+Public Const ALIAS_MODE As String = "优化模式|优化方式|求解模式"
 
 ' 米重表 sheet 列约定（§4.5：型材规格 | 米重 kg/m）
 Public Const WEIGHT_COL_SPEC As Long = 1      ' A 列 = 型材规格
@@ -102,16 +104,35 @@ Public Const PARAM_MIN_LEN As String = "最小长"
 Public Const PARAM_MAX_LEN As String = "最大长"
 Public Const PARAM_STEP As String = "步长"
 Public Const PARAM_SLOTS As String = "槽位数"
-Public Const PARAM_PROJECT_NAME As String = "项目名称"
-Public Const PARAM_PROJECT_NO As String = "项目编号"
+
+' 模式下拉的中文显示标签（存储值仍为 spec/fixed/variable；spec 中文口径 = 规格选型）
+Public Const MODE_LABEL_SPEC As String = "规格选型"
+Public Const MODE_LABEL_FIXED As String = "固定"
+Public Const MODE_LABEL_VARIABLE As String = "可变"
 
 ' ---------------------------------------------------------------------------
 ' 路径函数（exe 与工作簿同目录；临时文件在 %TEMP% 下）
 ' ---------------------------------------------------------------------------
 
-' 打包 exe 完整路径：<工作簿目录>\切割优化V2010二创.exe
+' 打包 exe 完整路径：优先当前工作簿同目录，其次加载项目录/AddIns 目录
 Public Function EXE_PATH() As String
-    EXE_PATH = ThisWorkbook.Path & Application.PathSeparator & EXE_FILE_NAME
+    Dim cand(1 To 3) As String
+    Dim i As Long
+    On Error Resume Next
+    cand(1) = TargetWb().Path & Application.PathSeparator & EXE_FILE_NAME
+    cand(2) = ThisWorkbook.Path & Application.PathSeparator & EXE_FILE_NAME
+    cand(3) = Environ$("APPDATA") & Application.PathSeparator & "Microsoft" & _
+              Application.PathSeparator & "AddIns" & Application.PathSeparator & EXE_FILE_NAME
+    On Error GoTo 0
+    For i = 1 To 3
+        If Len(cand(i)) > 0 Then
+            If FileExists(cand(i)) Then
+                EXE_PATH = cand(i)
+                Exit Function
+            End If
+        End If
+    Next i
+    EXE_PATH = cand(1)
 End Function
 
 ' 临时工作目录：%TEMP%\切割优化二创\（不存在则创建）
