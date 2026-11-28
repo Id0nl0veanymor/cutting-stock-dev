@@ -3,6 +3,7 @@
 artifacts/
 ghproj/
 Project1_decompiled.c
+Project1.exe
 TFORM1.dfm
 TForm1_methods.csv
 tools/ghidra_scripts/

@@ -1,4 +1,4 @@
-﻿﻿﻿﻿param(
+﻿param(
     [string]$OutPath = "f:\cutting_stock_dev\dist\切割优化V2010二创.xlam"
 )
 
