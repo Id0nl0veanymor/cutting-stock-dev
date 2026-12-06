@@ -137,14 +137,14 @@ try {
     $coreDirRun = [string]$excel.Run("'$xlam'!modConfig.CoreDir")
     Assert ($coreDirRun -eq $coreDir) "core 目录解析为 dist\py（实际: $coreDirRun）"
 
-    # 1) 面板与工具栏
+    # 1) 面板与历史工具栏清除（2026-12-06：Ribbon 唯一主界面，CommandBar 全部清除）
     $visible = [bool]$excel.Run("'$xlam'!modPanel.PanelVisible")
     Assert (-not $visible) "启动未自动弹出面板"
     $toolbarOk = $false
     foreach ($cb in $excel.CommandBars) {
-        if ($cb.Name -eq "切割优化面板") { $toolbarOk = $true; break }
+        if ($cb.Name -eq "切割优化面板" -or $cb.Name -eq "切割优化工具栏") { $toolbarOk = $true; break }
     }
-    Assert $toolbarOk "「切割优化面板」工具栏已创建"
+    Assert (-not $toolbarOk) "历史工具栏已清除（加载项选项卡无残留）"
 
     # 2) 中断链路（真实 taskkill 哑进程）
     $stopOk = [bool]$excel.Run("'$xlam'!modPanel.TestStopDummy")

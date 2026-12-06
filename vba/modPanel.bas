@@ -25,9 +25,11 @@ Public gLastRunOk As Boolean    ' 最近一次优化是否成功（Ribbon 标签切换用）
 ' 加载项生命周期
 ' ---------------------------------------------------------------------------
 Public Sub AddinOpen()
-    ' Ribbon 为主界面：启动只建工具栏入口，不自动弹出面板（用户 2026-11-13 定稿）
+    ' Ribbon 是唯一主界面（用户 2026-11-13 定稿）：启动清除全部历史工具栏入口，
+    ' 不再创建任何 CommandBar——「加载项」选项卡下的历史工具栏（面板/旧工具栏）
+    ' 与右键菜单残留均由此清除，Excel 重启后只剩 Ribbon「切割优化」选项卡。
     On Error Resume Next
-    CreateToolbar
+    RemoveLegacyToolbars
     ' 首次运行自动建立全局配置表并双份同步；已存在时只做较新覆盖较旧
     modGlobalConfig.EnsureExists
     On Error GoTo 0
@@ -37,7 +39,7 @@ Public Sub AddinClose()
     On Error Resume Next
     If modRunner.gPid > 0 Then modRunner.StopOptimize
     Unload frmOptimize
-    RemoveToolbar
+    RemoveLegacyToolbars          ' 收尾再清一次，确保会话内不残留
     modBgApp.ReleaseBgApp          ' T30：释放常驻隐藏实例，避免 Excel 进程残留
     Application.StatusBar = False
     On Error GoTo 0
@@ -60,66 +62,31 @@ Public Function IsRunning() As Boolean
 End Function
 
 ' ---------------------------------------------------------------------------
-' 工具栏 + 单元格右键菜单
+' 历史工具栏清除（2026-12-06）：Ribbon 定稿后不再创建任何 CommandBar。
+' 覆盖三代历史入口：modPanel「切割优化面板」（打开面板/一键优化/中断）、
+' 更早 modToolbar「切割优化工具栏」（Auto_open 时代）、以及两者的右键菜单项
+' 与 modToolbar 的「参数设置」等残留。全部静默清除（不存在即跳过）。
 ' ---------------------------------------------------------------------------
-Public Sub CreateToolbar()
-    Dim cb As Object
-    Dim b As Object
-    Dim ctx As Object
-
+Public Sub RemoveLegacyToolbars()
+    Dim names As Variant
+    Dim n As Variant
     On Error Resume Next
-    Application.CommandBars(TOOLBAR_NAME).Delete
-    On Error GoTo 0
-
-    Set cb = Application.CommandBars.Add(TOOLBAR_NAME, msoBarTop, , True)
-    cb.Visible = True
-
-    Set b = cb.Controls.Add(msoControlButton)
-    b.FaceId = 186
-    b.Caption = "打开面板"
-    b.Style = msoButtonIconAndCaption
-    b.OnAction = "modPanel.ShowPanel"
-    b.ToolTipText = "打开切割优化面板"
-
-    Set b = cb.Controls.Add(msoControlButton)
-    b.FaceId = 186
-    b.Caption = "一键优化"
-    b.Style = msoButtonIconAndCaption
-    b.OnAction = "modPanel.ToolbarOptimize"
-    b.ToolTipText = "对当前工作簿执行优化"
-
-    Set b = cb.Controls.Add(msoControlButton)
-    b.FaceId = 2151
-    b.Caption = "中断"
-    b.Style = msoButtonIconAndCaption
-    b.OnAction = "modPanel.ToolbarStop"
-    b.ToolTipText = "终止当前计算（停止即弃、不写回）"
-
-    On Error Resume Next
+    names = Array(TOOLBAR_NAME, "切割优化工具栏")
+    For Each n In names
+        Application.CommandBars(CStr(n)).Delete
+    Next n
+    ' 右键菜单：面板与旧工具栏两代入口
     Application.CommandBars("Cell").Controls("切割优化面板").Delete
+    Application.CommandBars("Cell").Controls("一键优化").Delete
     On Error GoTo 0
-    Set ctx = Application.CommandBars("Cell").Controls.Add(Before:=1)
-    ctx.Caption = "切割优化面板"
-    ctx.OnAction = "modPanel.ShowPanel"
-    ctx.BeginGroup = True
 End Sub
 
 Public Sub RemoveToolbar()
-    On Error Resume Next
-    Application.CommandBars(TOOLBAR_NAME).Delete
-    Application.CommandBars("Cell").Controls("切割优化面板").Delete
-    On Error GoTo 0
+    RemoveLegacyToolbars
 End Sub
 
-Public Sub ToolbarOptimize()
-    ShowPanel
-    StartRun frmOptimize
-End Sub
-
-Public Sub ToolbarStop()
-    modRunner.StopOptimize
-    Application.StatusBar = PANEL_TITLE & "：正在中断…"
-End Sub
+' ToolbarOptimize/ToolbarStop 已随工具栏入口移除（2026-12-06）：
+' Ribbon OnOptimize/OnStop 与面板按钮是唯一入口。
 
 ' ---------------------------------------------------------------------------
 ' 面板初始化 / 参数同步
