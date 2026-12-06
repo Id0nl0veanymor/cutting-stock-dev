@@ -1,0 +1,5 @@
+# 核心求解器（cutting_stock.py / solve_progress.py）零第三方依赖。
+# 以下依赖仅 Excel 链路需要：multi_profile 输出报表、spec_library 规格库读写、
+# tools/bench_io、tools/bench_run、tests/test_json_contract、tests/test_spec_select。
+openpyxl==3.1.5
+et_xmlfile==2.0.0

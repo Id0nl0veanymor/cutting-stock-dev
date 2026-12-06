@@ -1,0 +1,484 @@
+{
+  "generated_at": "2026-11-11 12:00:54",
+  "case_count": 2,
+  "data_errors": [],
+  "results": [
+    {
+      "case_id": "demo1",
+      "mode": "fixed",
+      "kerf": 0,
+      "notes": "原程序「例子1」：总长 212000 = 36×5000 + 8×4000，全零余料",
+      "warnings": [],
+      "elapsed_s": 0.006,
+      "status": "ok",
+      "total": 212000,
+      "waste_total": 0,
+      "bars_used": {
+        "3000": 0,
+        "4000": 8,
+        "5000": 36,
+        "6000": 0
+      },
+      "utilization": 100.0,
+      "demand_length": 212000,
+      "pattern_count": 6,
+      "payload": {
+        "used_lengths": [
+          3000,
+          4000,
+          5000,
+          6000
+        ],
+        "bars_used": {
+          "3000": 0,
+          "4000": 8,
+          "5000": 36,
+          "6000": 0
+        },
+        "total": 212000,
+        "waste_total": 0,
+        "complete": true,
+        "pieces": [
+          {
+            "length": 3800,
+            "demand": 22
+          },
+          {
+            "length": 3750,
+            "demand": 11
+          },
+          {
+            "length": 3700,
+            "demand": 11
+          },
+          {
+            "length": 1300,
+            "demand": 9
+          },
+          {
+            "length": 1250,
+            "demand": 9
+          },
+          {
+            "length": 1200,
+            "demand": 18
+          },
+          {
+            "length": 300,
+            "demand": 2
+          },
+          {
+            "length": 250,
+            "demand": 2
+          },
+          {
+            "length": 200,
+            "demand": 4
+          }
+        ],
+        "patterns": [
+          {
+            "bar_len": 5000,
+            "counts": [
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "parts": [
+              {
+                "length": 3700,
+                "count": 1
+              },
+              {
+                "length": 1300,
+                "count": 1
+              }
+            ],
+            "times": 9,
+            "waste": 0,
+            "cuts": 1
+          },
+          {
+            "bar_len": 5000,
+            "counts": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "parts": [
+              {
+                "length": 3750,
+                "count": 1
+              },
+              {
+                "length": 1250,
+                "count": 1
+              }
+            ],
+            "times": 9,
+            "waste": 0,
+            "cuts": 1
+          },
+          {
+            "bar_len": 5000,
+            "counts": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "parts": [
+              {
+                "length": 3800,
+                "count": 1
+              },
+              {
+                "length": 1200,
+                "count": 1
+              }
+            ],
+            "times": 18,
+            "waste": 0,
+            "cuts": 1
+          },
+          {
+            "bar_len": 4000,
+            "counts": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "parts": [
+              {
+                "length": 3700,
+                "count": 1
+              },
+              {
+                "length": 300,
+                "count": 1
+              }
+            ],
+            "times": 2,
+            "waste": 0,
+            "cuts": 1
+          },
+          {
+            "bar_len": 4000,
+            "counts": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            "parts": [
+              {
+                "length": 3750,
+                "count": 1
+              },
+              {
+                "length": 250,
+                "count": 1
+              }
+            ],
+            "times": 2,
+            "waste": 0,
+            "cuts": 1
+          },
+          {
+            "bar_len": 4000,
+            "counts": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "parts": [
+              {
+                "length": 3800,
+                "count": 1
+              },
+              {
+                "length": 200,
+                "count": 1
+              }
+            ],
+            "times": 4,
+            "waste": 0,
+            "cuts": 1
+          }
+        ]
+      },
+      "expected_total": 212000,
+      "match": true,
+      "pieces": [
+        {
+          "length": 3800,
+          "demand": 22
+        },
+        {
+          "length": 3750,
+          "demand": 11
+        },
+        {
+          "length": 3700,
+          "demand": 11
+        },
+        {
+          "length": 1300,
+          "demand": 9
+        },
+        {
+          "length": 1250,
+          "demand": 9
+        },
+        {
+          "length": 1200,
+          "demand": 18
+        },
+        {
+          "length": 300,
+          "demand": 2
+        },
+        {
+          "length": 250,
+          "demand": 2
+        },
+        {
+          "length": 200,
+          "demand": 4
+        }
+      ]
+    },
+    {
+      "case_id": "demo2",
+      "mode": "variable",
+      "kerf": 5,
+      "notes": "原程序「例子2」：选中 [7500, 5500]，总长 67000（注意 slots=2 不是 4）",
+      "selected_lengths": [
+        5500,
+        7500
+      ],
+      "elapsed_s": 0.014,
+      "status": "ok",
+      "total": 67000,
+      "waste_total": 10,
+      "bars_used": {
+        "5500": 4,
+        "7500": 6
+      },
+      "utilization": 99.87,
+      "demand_length": 66910,
+      "pattern_count": 4,
+      "payload": {
+        "used_lengths": [
+          5500,
+          7500
+        ],
+        "bars_used": {
+          "5500": 4,
+          "7500": 6
+        },
+        "total": 67000,
+        "waste_total": 10,
+        "complete": true,
+        "pieces": [
+          {
+            "length": 5150,
+            "demand": 6
+          },
+          {
+            "length": 3000,
+            "demand": 2
+          },
+          {
+            "length": 2495,
+            "demand": 2
+          },
+          {
+            "length": 2345,
+            "demand": 4
+          },
+          {
+            "length": 1555,
+            "demand": 6
+          },
+          {
+            "length": 1405,
+            "demand": 4
+          },
+          {
+            "length": 345,
+            "demand": 2
+          }
+        ],
+        "patterns": [
+          {
+            "bar_len": 7500,
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              3,
+              2,
+              0
+            ],
+            "parts": [
+              {
+                "length": 1555,
+                "count": 3
+              },
+              {
+                "length": 1405,
+                "count": 2
+              }
+            ],
+            "times": 2,
+            "waste": 5,
+            "cuts": 4
+          },
+          {
+            "bar_len": 7500,
+            "counts": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "parts": [
+              {
+                "length": 5150,
+                "count": 1
+              },
+              {
+                "length": 2345,
+                "count": 1
+              }
+            ],
+            "times": 4,
+            "waste": 0,
+            "cuts": 1
+          },
+          {
+            "bar_len": 5500,
+            "counts": [
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "parts": [
+              {
+                "length": 3000,
+                "count": 1
+              },
+              {
+                "length": 2495,
+                "count": 1
+              }
+            ],
+            "times": 2,
+            "waste": 0,
+            "cuts": 1
+          },
+          {
+            "bar_len": 5500,
+            "counts": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "parts": [
+              {
+                "length": 5150,
+                "count": 1
+              },
+              {
+                "length": 345,
+                "count": 1
+              }
+            ],
+            "times": 2,
+            "waste": 0,
+            "cuts": 1
+          }
+        ]
+      },
+      "expected_total": 67000,
+      "match": true,
+      "pieces": [
+        {
+          "length": 5150,
+          "demand": 6
+        },
+        {
+          "length": 3000,
+          "demand": 2
+        },
+        {
+          "length": 2495,
+          "demand": 2
+        },
+        {
+          "length": 2345,
+          "demand": 4
+        },
+        {
+          "length": 1555,
+          "demand": 6
+        },
+        {
+          "length": 1405,
+          "demand": 4
+        },
+        {
+          "length": 345,
+          "demand": 2
+        }
+      ]
+    }
+  ]
+}

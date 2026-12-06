@@ -1,0 +1,33 @@
+Option Explicit
+
+Private Sub UserForm_Initialize()
+    modPanel.InitForm Me
+End Sub
+
+Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
+    modPanel.QueryCloseForm Me, Cancel, CloseMode
+End Sub
+
+Private Sub btnOptimize_Click()
+    modPanel.StartRun Me
+End Sub
+
+Private Sub btnStop_Click()
+    modPanel.StopRun Me
+End Sub
+
+Private Sub btnResult_Click()
+    modPanel.ShowResult Me
+End Sub
+
+Private Sub btnParams_Click()
+    modPanel.ShowParams Me
+End Sub
+
+Private Sub btnHelp_Click()
+    modPanel.ShowHelp Me
+End Sub
+
+Private Sub btnClose_Click()
+    modPanel.CloseForm Me
+End Sub

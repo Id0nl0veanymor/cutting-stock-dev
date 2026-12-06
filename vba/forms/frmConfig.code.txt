@@ -1,0 +1,117 @@
+Option Explicit
+
+Private Sub UserForm_Initialize()
+    modConfigUI.InitForm Me
+End Sub
+
+' 面板重新获得焦点：外部改过全局配置表就刷新（例如「打开配置表」里编辑保存后）
+Private Sub UserForm_Activate()
+    modConfigUI.RefreshIfChanged Me
+End Sub
+
+Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
+    modConfigUI.QueryClose Me, Cancel, CloseMode
+End Sub
+
+Private Sub btnTabParam_Click()
+    modConfigUI.SetTab Me, 0
+End Sub
+
+Private Sub btnTabSpec_Click()
+    modConfigUI.SetTab Me, 1
+End Sub
+
+Private Sub btnTabWeight_Click()
+    modConfigUI.SetTab Me, 2
+End Sub
+
+Private Sub lstSpec_Click()
+    modConfigUI.SpecSelect Me
+End Sub
+
+Private Sub btnS_Add_Click()
+    modConfigUI.SpecAdd Me
+End Sub
+
+Private Sub btnS_Update_Click()
+    modConfigUI.SpecUpdate Me
+End Sub
+
+Private Sub btnS_Delete_Click()
+    modConfigUI.SpecDelete Me
+End Sub
+
+' 整规格切换（长尾项，2026-12-05）：先左键选中一行，再点按钮或右键
+Private Sub btnS_ToggleSpec_Click()
+    modConfigUI.SpecToggleAllStatus Me
+End Sub
+
+Private Sub lstSpec_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, _
+                              ByVal X As Single, ByVal Y As Single)
+    If Button = 2 Then modConfigUI.SpecToggleAllStatus Me
+End Sub
+
+Private Sub lstWeight_Click()
+    modConfigUI.WeightSelect Me
+End Sub
+
+Private Sub btnW_Add_Click()
+    modConfigUI.WeightAdd Me
+End Sub
+
+Private Sub btnW_Update_Click()
+    modConfigUI.WeightUpdate Me
+End Sub
+
+Private Sub btnW_Delete_Click()
+    modConfigUI.WeightDelete Me
+End Sub
+
+Private Sub btnSaveGlobal_Click()
+    modConfigUI.SaveGlobal Me
+End Sub
+
+Private Sub btnApplyBook_Click()
+    modConfigUI.ApplyToWorkbook Me
+End Sub
+
+Private Sub btnOpenFile_Click()
+    modConfigUI.OpenConfigFile
+End Sub
+
+Private Sub btnClose_Click()
+    modConfigUI.CloseForm Me
+End Sub
+
+' 仅参数编辑标记为「参数有改动」；规格库/米重表的改动由增删改按钮标记
+Private Sub cboP_Mode_Change()
+    modConfigUI.OnModeChange Me
+End Sub
+
+Private Sub txtP_Kerf_Change()
+    modConfigUI.MarkDirty
+End Sub
+
+Private Sub txtP_Remnant_Change()
+    modConfigUI.MarkDirty
+End Sub
+
+Private Sub txtP_Stock_Change()
+    modConfigUI.MarkDirty
+End Sub
+
+Private Sub txtP_Min_Change()
+    modConfigUI.MarkDirty
+End Sub
+
+Private Sub txtP_Max_Change()
+    modConfigUI.MarkDirty
+End Sub
+
+Private Sub txtP_Step_Change()
+    modConfigUI.MarkDirty
+End Sub
+
+Private Sub txtP_Slots_Change()
+    modConfigUI.MarkDirty
+End Sub

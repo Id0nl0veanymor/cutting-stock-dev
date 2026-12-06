@@ -1,0 +1,7 @@
+Private Sub Workbook_Open()
+    modPanel.AddinOpen
+End Sub
+
+Private Sub Workbook_BeforeClose(Cancel As Boolean)
+    modPanel.AddinClose
+End Sub
