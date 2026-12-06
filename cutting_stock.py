@@ -455,7 +455,7 @@ def format_report(pieces: List[Piece], res: CaseResult, kerf: int,
         if res.bars_used[L] > 0:
             lines.append("%d 根 %d" % (res.bars_used[L], L))
     lines.append("切割清单 :")
-    # 输出顺序（经原程序实测对拍确定，见 bench/results/gold.json）：
+    # 输出顺序（经原程序实测对拍确定，对拍存档见本地逆向资料，不随仓库分发）：
     #   1) 按棒长降序分组
     #   2) 同棒长内按「首个（最长）件长」降序
     #      —— 即按贪心推进的必含件顺序，不是模式向量的字典序。

@@ -25,11 +25,11 @@ Thumbs.db
 
 # ===== 大体积中间产物 =====
 bench/results/*.bak
+bench/results/
+bench/切割优化V2010二创.exe
 *.tmp
 
 # ===== 打包副产物 =====
 build/
 dist/
 *.spec
-bench/results/
-bench/切割优化V2010二创.exe
